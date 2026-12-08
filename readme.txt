@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.6.0
+Stable tag: 0.7.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -92,6 +92,16 @@ The software license grants no separate trademark license. Independent forks mus
 
 == Changelog ==
 
+= 0.7.0 =
+
+* Replace the phone menu with a full-screen panel built from the native admin menu: sections expand in place with the current one open, counts stay visible, and site links, toolbar items from other plugins, and account links follow.
+* Hide the native top bar on phones; everything it offered is in the bottom bar or the menu. The bottom bar is now a floating rounded bar.
+* Apply the phone layout before the page first renders, so the desktop layout no longer flashes on load.
+* Show key details under each list row on phones without expanding it: product image, price, stock, and SKU; order total and full status; post dates; user roles. Status filters, search, and pagination are compact, and bulk actions stay above the bar while rows are selected.
+* Add a "Needs attention" summary to the phone Dashboard: orders to fulfil, comments awaiting moderation, draft posts, and available updates, limited to what the user may act on.
+* Hide WooCommerce's invitations to install its mobile app by default; a personal preference shows them again.
+* Add a Cancel button that closes the full-screen command palette on phones.
+
 = 0.6.0 =
 
 * Add a phone layout for classic admin screens: a bottom navigation bar with Dashboard, Create, Search, Notifications, and Menu.
@@ -173,6 +183,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.7.0 =
+
+Adds a full-screen phone menu, a floating bottom bar, list rows with key details, and a Dashboard summary on phones, and removes the layout flash on load. WooCommerce's app banners are hidden by default. Personal preferences are retained.
 
 = 0.6.0 =
 
