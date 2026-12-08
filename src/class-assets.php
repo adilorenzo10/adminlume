@@ -28,6 +28,50 @@ final class Assets {
 		add_filter( 'admin_body_class', array( $this, 'body_class' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ), 100 );
 		add_action( 'wp_enqueue_media', array( $this, 'enqueue_media' ) );
+		add_action( 'admin_head', array( $this, 'remove_woocommerce_smart_banner' ), 1 );
+		add_filter( 'get_user_metadata', array( $this, 'dismiss_woocommerce_app_banner' ), 10, 3 );
+	}
+
+	/**
+	 * Whether WooCommerce's invitations to install its mobile app are hidden for
+	 * the current user: on by default, opt-out in personal preferences.
+	 *
+	 * @return bool True when the app banners should be hidden.
+	 */
+	private function hide_woocommerce_app_banner(): bool {
+		if ( ! class_exists( 'WooCommerce' ) || is_network_admin() || is_user_admin() ) {
+			return false;
+		}
+		$preferences = ( new Settings() )->preferences();
+		return $preferences['enabled'] && ! $preferences['woocommerce_app_banner'];
+	}
+
+	/** Skip WooCommerce's iOS Smart App Banner meta tag on its admin pages. */
+	public function remove_woocommerce_smart_banner(): void {
+		$loader = 'Automattic\\WooCommerce\\Internal\\Admin\\Loader';
+		if ( class_exists( $loader ) && $this->hide_woocommerce_app_banner() ) {
+			remove_action( 'admin_head', array( $loader, 'smart_app_banner' ) );
+		}
+	}
+
+	/**
+	 * Report WooCommerce's Android app banner as dismissed for the current user,
+	 * without writing anything: turning the preference off shows it again.
+	 *
+	 * @param mixed  $value     Short-circuit value from earlier filters.
+	 * @param int    $object_id User ID.
+	 * @param string $meta_key  Requested meta key.
+	 * @return mixed The original value, or "yes" for the banner's dismissal flag.
+	 */
+	public function dismiss_woocommerce_app_banner( mixed $value, int $object_id, string $meta_key ): mixed {
+		if ( 'woocommerce_admin_android_app_banner_dismissed' !== $meta_key || get_current_user_id() !== $object_id || null !== $value ) {
+			return $value;
+		}
+		if ( ! $this->hide_woocommerce_app_banner() ) {
+			return $value;
+		}
+		// get_metadata() unwraps the first element for single-value reads.
+		return array( 'yes' );
 	}
 
 	/**
@@ -80,6 +124,10 @@ final class Assets {
 				(string) filemtime( dirname( $this->plugin_file ) . '/assets/js/mobile.js' ),
 				true
 			);
+			// Apply the phone layout scope before first paint (mobile.js runs in the footer).
+			wp_register_script( 'adminlume-mobile-early', false, array(), (string) filemtime( dirname( $this->plugin_file ) . '/assets/js/mobile.js' ), false );
+			wp_enqueue_script( 'adminlume-mobile-early' );
+			wp_add_inline_script( 'adminlume-mobile-early', self::mobile_early_script() );
 			$mobile = self::mobile_strings();
 			if ( 'dashboard' === $screen->id ) {
 				$mobile['summary']      = self::mobile_summary();
@@ -155,7 +203,17 @@ final class Assets {
 	}
 
 	/**
-	 * Labels and links for the phone layout's bottom bar and notice disclosure.
+	 * Inline <head> script that marks phone-sized viewports so mobile.css applies
+	 * before first paint instead of after the footer scripts run.
+	 *
+	 * @return string JavaScript source.
+	 */
+	public static function mobile_early_script(): string {
+		return "window.matchMedia&&window.matchMedia('(max-width: 782px)').matches&&document.documentElement.classList.add('ra-mobile');";
+	}
+
+	/**
+	 * Labels and links for the phone layout's bottom bar, menu panel and notice disclosure.
 	 *
 	 * @return array<string, string> Localized plain-text labels and the Dashboard URL.
 	 */
@@ -170,6 +228,10 @@ final class Assets {
 			'noNotifications' => __( 'No notifications', 'adminlume' ),
 			'menu'            => __( 'Menu', 'adminlume' ),
 			'close'           => __( 'Close', 'adminlume' ),
+			'site'            => __( 'Site', 'adminlume' ),
+			'visitSite'       => __( 'Visit site', 'adminlume' ),
+			'otherTools'      => __( 'From other plugins', 'adminlume' ),
+			'account'         => __( 'Account', 'adminlume' ),
 			/* translators: %d: Number of folded admin notices (two or more). */
 			'notices'         => __( '%d notices', 'adminlume' ),
 			'noticesOne'      => __( '1 notice', 'adminlume' ),

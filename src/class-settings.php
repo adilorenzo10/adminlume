@@ -51,10 +51,12 @@ final class Settings {
 		$radius     = is_scalar( $input['radius'] ?? null ) ? (int) $input['radius'] : 16;
 
 		return array(
-			'enabled'           => ! empty( $input['enabled'] ),
-			'accent'            => $accent ? $accent : '#303030',
-			'chrome_background' => $background ? $background : '#000000',
-			'radius'            => in_array( $radius, array( 8, 12, 16 ), true ) ? $radius : 16,
+			'enabled'                => ! empty( $input['enabled'] ),
+			'accent'                 => $accent ? $accent : '#303030',
+			'chrome_background'      => $background ? $background : '#000000',
+			'radius'                 => in_array( $radius, array( 8, 12, 16 ), true ) ? $radius : 16,
+			// Off by default: WooCommerce's "get the app" banners stay hidden unless the user opts in.
+			'woocommerce_app_banner' => ! empty( $input['woocommerce_app_banner'] ),
 		);
 	}
 
@@ -152,6 +154,12 @@ final class Settings {
 							<?php endforeach; ?>
 						</select>
 					</td></tr>
+					<?php if ( class_exists( 'WooCommerce' ) ) : ?>
+						<tr><th scope="row"><?php esc_html_e( 'WooCommerce', 'adminlume' ); ?></th><td>
+							<label><input type="checkbox" name="preferences[woocommerce_app_banner]" value="1" <?php checked( $preferences['woocommerce_app_banner'] ); ?>> <?php esc_html_e( 'Show the invitation to install the WooCommerce mobile app', 'adminlume' ); ?></label>
+							<p class="description"><?php esc_html_e( 'Hidden by default on phones and tablets while Adminlume is enabled.', 'adminlume' ); ?></p>
+						</td></tr>
+					<?php endif; ?>
 				</table>
 				<?php submit_button( __( 'Save preferences', 'adminlume' ) ); ?>
 			</form>

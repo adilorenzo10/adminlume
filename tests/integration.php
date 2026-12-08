@@ -98,6 +98,13 @@ try {
 	$check( '#000000' === Assets::foreground( '#fff' ), 'short hex contrast supported' );
 	update_user_meta( $user_id, Settings::META_KEY, array( 'enabled' => true, 'accent' => '#303030', 'radius' => 16 ) );
 	$check( str_contains( $assets->body_class( 'native' ), ' rounded-admin' ), 'opt-in adds namespaced class' );
+	$check( false === $settings->sanitize( array() )['woocommerce_app_banner'] && true === $settings->sanitize( array( 'woocommerce_app_banner' => '1' ) )['woocommerce_app_banner'], 'WooCommerce app banner preference defaults to hidden' );
+	if ( class_exists( 'WooCommerce' ) ) {
+		$check( array( 'yes' ) === $assets->dismiss_woocommerce_app_banner( null, $user_id, 'woocommerce_admin_android_app_banner_dismissed' ) && null === $assets->dismiss_woocommerce_app_banner( null, $user_id, 'other_meta' ) && null === $assets->dismiss_woocommerce_app_banner( null, $user_id + 1, 'woocommerce_admin_android_app_banner_dismissed' ), 'WooCommerce app banner reads as dismissed only for the current user' );
+		update_user_meta( $user_id, Settings::META_KEY, array( 'enabled' => true, 'accent' => '#303030', 'radius' => 16, 'woocommerce_app_banner' => true ) );
+		$check( null === $assets->dismiss_woocommerce_app_banner( null, $user_id, 'woocommerce_admin_android_app_banner_dismissed' ), 'opting in shows the WooCommerce app banner again' );
+		update_user_meta( $user_id, Settings::META_KEY, array( 'enabled' => true, 'accent' => '#303030', 'radius' => 16 ) );
+	}
 	$chrome = new \Adminlume\Chrome();
 	$bar = new WP_Admin_Bar();
 	$bar->add_node( array( 'id' => 'wp-logo', 'title' => 'WordPress' ) );
@@ -143,6 +150,8 @@ try {
 	$summary = \Adminlume\Assets::mobile_summary();
 	$check( array() === array_filter( $summary, static fn( $entry ) => $entry['count'] < 1 || ! str_starts_with( $entry['url'], admin_url() ) || '' === $entry['label'] ), 'phone Dashboard summary lists only non-zero counts with admin links' );
 	$check( admin_url() === $mobile_strings['dashboardUrl'] && str_contains( $mobile_strings['notices'], '%d' ) && '' !== $mobile_strings['noticesOne'], 'phone layout receives a local Dashboard URL and notice labels' );
+	$check( wp_script_is( 'adminlume-mobile-early', 'enqueued' ) && ! wp_scripts()->get_data( 'adminlume-mobile-early', 'group' ) && str_contains( implode( '', (array) wp_scripts()->get_data( 'adminlume-mobile-early', 'after' ) ), "classList.add('ra-mobile')" ), 'phone layout scope is set by an inline head script before first paint' );
+	$check( '' !== $mobile_strings['site'] && '' !== $mobile_strings['visitSite'] && '' !== $mobile_strings['otherTools'] && '' !== $mobile_strings['account'], 'phone menu panel receives its group labels' );
 	$check( wp_style_is( 'rounded-admin', 'enqueued' ), 'opt-in enqueues base stylesheet' );
 	$css_preferences = get_user_meta( $user_id, Settings::META_KEY, true );
 	$css_after = wp_styles()->get_data( 'rounded-admin', 'after' );

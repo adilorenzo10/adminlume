@@ -1,9 +1,10 @@
 /*
  * Adminlume phone layout (≤782px). It only rearranges native controls:
- * - a bottom navigation bar whose buttons open the native menu, the shared
- *   command palette, and sheets built from the toolbar's own links;
+ * - a bottom navigation bar whose buttons open the shared command palette,
+ *   sheets built from the toolbar's own links, and a full-screen menu built
+ *   from the native admin menu and toolbar (the top bar is hidden on phones);
  * - admin notices folded behind one disclosure button;
- * - the native responsive menu gains a backdrop and swallows the tap that closes it.
+ * - list-row summaries and a Dashboard summary.
  * Everything is undone when the viewport returns to the desktop layout.
  */
 (() => {
@@ -11,9 +12,7 @@
     const body = document.body;
     if (!body.classList.contains('rounded-admin') || body.classList.contains('block-editor-page')) return;
     const toolbar = document.getElementById('wpadminbar');
-    const toggle = document.querySelector('#wp-admin-bar-menu-toggle > a');
-    const wrap = document.getElementById('wpwrap');
-    if (!toolbar || !toggle || !wrap) return;
+    if (!toolbar) return;
 
     const strings = Object.assign({
       nav: 'Quick navigation',
@@ -25,6 +24,10 @@
       noNotifications: 'No notifications',
       menu: 'Menu',
       close: 'Close',
+      site: 'Site',
+      visitSite: 'Visit site',
+      otherTools: 'From other plugins',
+      account: 'Account',
       notices: '%d notices',
       noticesOne: '1 notice',
       showNotices: 'Show',
@@ -137,11 +140,11 @@
       button.addEventListener('click', () => createSheet.open(button));
     }
 
-    // Search: the shared command palette created by topbar.js.
-    const palette = window.adminlumeAdminPalette;
-    if (palette) {
+    // Search: the shared command palette, which topbar.js may create after this
+    // script has built the bar, so it is looked up on click.
+    if (document.getElementById('wp-admin-bar-adminlume-search') || window.adminlumeAdminPalette) {
       const button = item('search', strings.search, { 'aria-haspopup': 'dialog' });
-      button.addEventListener('click', () => palette.open());
+      button.addEventListener('click', () => window.adminlumeAdminPalette?.open());
     }
 
     // Notifications: native update and comment nodes.
@@ -173,39 +176,249 @@
       button.addEventListener('click', () => noticeSheet.open(button));
     }
 
-    // Menu: the native responsive menu toggle (hidden in the top bar).
-    const menuButton = item('menu', strings.menu, { 'aria-expanded': 'false', 'aria-controls': 'adminmenuwrap' });
-    menuButton.addEventListener('click', event => {
-      // Core closes the menu on any document click outside its own toggle.
-      event.stopPropagation();
-      openSheet?.close(false);
-      toggle.click();
-    });
-    new MutationObserver(() => {
-      menuButton.setAttribute('aria-expanded', wrap.classList.contains('wp-responsive-open') ? 'true' : 'false');
-    }).observe(wrap, { attributes: true, attributeFilter: ['class'] });
+    /*
+     * Menu: a full-screen navigation panel built from the native admin menu
+     * (same order, labels, counts and permissions), followed by site links,
+     * toolbar nodes from other plugins and the account links. The native top
+     * bar is hidden on phones, so everything it offered is reachable here.
+     */
+    const menuPanel = buildMenu();
+    if (menuPanel) {
+      const menuButton = item('menu', strings.menu, { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'ra-menu' });
+      menuButton.addEventListener('click', () => (menuPanel.root.hidden ? menuPanel.open(menuButton) : menuPanel.close()));
+    }
 
     bar.append(list);
     body.append(bar);
 
-    // Core returns focus to its toggle after Escape; that toggle is hidden here.
-    document.addEventListener('keyup', event => {
-      if (event.key === 'Escape' && phone.matches) {
-        setTimeout(() => {
-          if (document.activeElement === toggle) menuButton.focus();
-        }, 20);
-      }
-    });
+    function buildMenu() {
+      const adminMenu = document.getElementById('adminmenu');
+      if (!adminMenu) return null;
+      const countOf = node => {
+        const badge = node?.querySelector('.awaiting-mod, .update-plugins, .menu-counter');
+        if (!badge || /\bcount-0\b/.test(badge.className)) return '';
+        const copy = badge.cloneNode(true);
+        copy.querySelectorAll('.screen-reader-text').forEach(child => child.remove());
+        const value = copy.textContent.match(/\d[\d.,]*\+?/)?.[0] || '';
+        return value && value !== '0' ? value : '';
+      };
+      // Toolbar labels often pair text with an icon and a numeric badge.
+      const toolbarLabel = node => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('.screen-reader-text, .ab-icon, img, svg').forEach(child => child.remove());
+        copy.querySelectorAll('*').forEach(child => {
+          if (/^\s*\d+\+?\s*$/.test(child.textContent)) child.remove();
+        });
+        const text = copy.textContent.replace(/\s+/g, ' ').trim();
+        return text && !/^\d+\+?$/.test(text) ? text : (node.querySelector('.screen-reader-text')?.textContent.trim() || node.getAttribute('title') || '');
+      };
+      const labelOf = node => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('.awaiting-mod, .update-plugins, .menu-counter, .screen-reader-text, .ab-icon, .ab-label[aria-hidden="true"], .count, .wp-admin-bar-arrow').forEach(child => child.remove());
+        return copy.textContent.replace(/\s+/g, ' ').trim();
+      };
 
-    // A tap on the dimmed page only closes the menu instead of also activating what is under it.
-    document.addEventListener('click', event => {
-      if (!phone.matches || !wrap.classList.contains('wp-responsive-open')) return;
-      const target = event.target;
-      if (!(target instanceof Element) || target.closest('#adminmenuwrap, #wpadminbar, .ra-mobile-bar')) return;
-      event.preventDefault();
-      event.stopPropagation();
-      toggle.click();
-    }, true);
+      const root = element('div', { class: 'ra-menu', hidden: '' });
+      const panel = element('div', { class: 'ra-menu-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ra-menu-title', id: 'ra-menu' });
+      const header = element('div', { class: 'ra-menu-header' });
+      const siteNode = byId('adminlume-site')?.querySelector(':scope > a') || byId('site-name')?.querySelector(':scope > a');
+      const titleWrap = element('div', { class: 'ra-menu-heading' });
+      titleWrap.append(element('h2', { id: 'ra-menu-title', class: 'ra-menu-title' }, siteNode ? labelOf(siteNode) : strings.menu));
+      const environment = byId('adminlume-environment');
+      if (environment && labelOf(environment)) titleWrap.append(element('span', { class: 'ra-menu-env' }, labelOf(environment)));
+      const close = element('button', { type: 'button', class: 'ra-menu-close', 'aria-label': strings.close });
+      header.append(titleWrap, close);
+      const scroller = element('div', { class: 'ra-menu-body' });
+      panel.append(header, scroller);
+      root.append(panel);
+
+      const group = (heading = '') => {
+        const section = element('section', { class: 'ra-menu-group' });
+        if (heading) section.append(element('h3', { class: 'ra-menu-group-title' }, heading));
+        const ul = element('ul', { class: 'ra-menu-list' });
+        section.append(ul);
+        scroller.append(section);
+        return ul;
+      };
+      const row = (tag, attributes, label, { icon = null, count = '', current = false } = {}) => {
+        const control = element(tag, Object.assign(tag === 'button' ? { type: 'button' } : {}, attributes));
+        control.classList.add('ra-menu-row');
+        if (icon) control.append(icon);
+        control.append(element('span', { class: 'ra-menu-label' }, label));
+        if (count) control.append(element('span', { class: 'ra-menu-count' }, count));
+        if (current) control.setAttribute('aria-current', 'page');
+        return control;
+      };
+      let sectionId = 0;
+      // A row that expands a list of links in place (one level, like the native menu).
+      const section = (target, label, links, { icon = null, count = '', open = false } = {}) => {
+        const li = element('li', { class: 'ra-menu-item' });
+        const id = `ra-menu-section-${++sectionId}`;
+        const button = row('button', { class: 'ra-menu-toggle', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': id }, label, { icon, count });
+        button.append(element('span', { class: 'ra-menu-chevron', 'aria-hidden': 'true' }));
+        const sub = element('ul', { class: 'ra-menu-sub', id });
+        sub.hidden = !open;
+        for (const link of links) {
+          const subItem = element('li');
+          subItem.append(row('a', { href: link.href, class: 'ra-menu-link' }, link.label, { count: link.count, current: link.current }));
+          sub.append(subItem);
+        }
+        button.addEventListener('click', () => {
+          const expanded = button.getAttribute('aria-expanded') !== 'true';
+          button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          sub.hidden = !expanded;
+        });
+        li.append(button, sub);
+        target.append(li);
+        if (open) li.classList.add('ra-menu-current');
+        return li;
+      };
+      const linkItem = (target, href, label, options = {}) => {
+        const li = element('li', { class: 'ra-menu-item' });
+        li.append(row('a', { href, class: 'ra-menu-link' }, label, options));
+        target.append(li);
+        return li;
+      };
+      const iconFor = menuItem => {
+        const source = menuItem.querySelector(':scope > a .wp-menu-image');
+        const icon = element('span', { class: 'ra-menu-icon', 'aria-hidden': 'true' });
+        if (!source) return icon;
+        const copy = source.cloneNode(true);
+        copy.removeAttribute('aria-hidden');
+        copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+        icon.append(copy);
+        if (source.classList.contains('svg')) icon.classList.add('ra-menu-icon-svg');
+        return icon;
+      };
+
+      // Native admin menu.
+      const nav = group();
+      for (const menuItem of adminMenu.querySelectorAll(':scope > li.menu-top')) {
+        const anchor = menuItem.querySelector(':scope > a');
+        if (!anchor || menuItem.matches('.hidden, [hidden]')) continue;
+        const name = menuItem.querySelector('.wp-menu-name');
+        const label = name ? labelOf(name) : labelOf(anchor);
+        if (!label) continue;
+        const current = menuItem.matches('.wp-has-current-submenu, .current, .wp-menu-open') || anchor.classList.contains('current');
+        const subLinks = [...menuItem.querySelectorAll(':scope > .wp-submenu > li:not(.wp-submenu-head) > a')]
+          .filter(link => link.getAttribute('href'))
+          .map(link => ({ href: link.href, label: labelOf(link), count: countOf(link), current: link.parentElement.classList.contains('current') || link.classList.contains('current') }))
+          .filter(link => link.label);
+        if (subLinks.length) {
+          section(nav, label, subLinks, { icon: iconFor(menuItem), count: countOf(name || anchor), open: current });
+        } else {
+          linkItem(nav, anchor.href, label, { icon: iconFor(menuItem), count: countOf(name || anchor), current });
+        }
+      }
+
+      // Site: the public site and the page's own "View" link, if any.
+      const siteLinks = [];
+      if (siteNode?.getAttribute('href')) siteLinks.push({ href: siteNode.href, label: strings.visitSite });
+      for (const id of ['view', 'archive', 'preview']) {
+        const link = byId(id)?.querySelector(':scope > a.ab-item');
+        if (link?.getAttribute('href') && labelOf(link)) siteLinks.push({ href: link.href, label: labelOf(link) });
+      }
+      if (siteLinks.length) {
+        const siteList = group(strings.site);
+        for (const link of siteLinks) linkItem(siteList, link.href, link.label, { icon: element('span', { class: 'ra-menu-icon ra-menu-glyph ra-menu-glyph-site', 'aria-hidden': 'true' }) });
+      }
+
+      // Toolbar nodes added by other plugins (hidden with the top bar on phones).
+      const ownNodes = /^wp-admin-bar-(menu-toggle|wp-logo|site-name|updates|comments|new-content|my-account|search|view|archive|preview|edit|customize|adminlume-.*)$/;
+      const pluginNodes = [...toolbar.querySelectorAll('.ab-top-menu > li')].filter(node => !ownNodes.test(node.id));
+      const pluginList = pluginNodes.length ? group(strings.otherTools) : null;
+      for (const node of pluginNodes) {
+        const top = node.querySelector(':scope > .ab-item');
+        const label = top ? toolbarLabel(top) : '';
+        if (!label) continue;
+        const links = [...node.querySelectorAll('.ab-submenu a.ab-item')]
+          .filter(link => link.getAttribute('href') && toolbarLabel(link))
+          .map(link => ({ href: link.href, label: toolbarLabel(link), count: '' }));
+        if (top.getAttribute('href') && !links.some(link => link.href === top.href)) links.unshift({ href: top.href, label, count: '' });
+        const icon = element('span', { class: 'ra-menu-icon ra-menu-glyph ra-menu-glyph-plugin', 'aria-hidden': 'true' });
+        if (links.length > 1) section(pluginList, label, links, { icon });
+        else if (links.length) linkItem(pluginList, links[0].href, label, { icon });
+      }
+      if (pluginList && !pluginList.childElementCount) pluginList.parentElement.remove();
+
+      // Account: the profile row (avatar, name, "Edit Profile"), then the other user actions.
+      const accountLinks = [...document.querySelectorAll('#wp-admin-bar-user-actions > li > a.ab-item')].filter(link => link.getAttribute('href'));
+      if (accountLinks.length) {
+        const accountList = group(strings.account);
+        for (const link of accountLinks) {
+          const id = link.closest('li')?.id;
+          if (id === 'wp-admin-bar-user-info') {
+            const li = element('li', { class: 'ra-menu-item ra-menu-user' });
+            const profile = element('a', { href: link.href, class: 'ra-menu-row ra-menu-link' });
+            const avatar = link.querySelector('img.avatar');
+            if (avatar) {
+              const image = avatar.cloneNode(false);
+              image.removeAttribute('srcset');
+              image.alt = '';
+              image.className = 'ra-menu-avatar';
+              profile.append(image);
+            }
+            const text = element('span', { class: 'ra-menu-label' });
+            const name = link.querySelector('.display-name:not(.edit-profile)')?.textContent.trim();
+            const action = link.querySelector('.edit-profile')?.textContent.trim();
+            if (name) text.append(element('span', { class: 'ra-menu-user-name' }, name));
+            if (action) text.append(element('span', { class: 'ra-menu-user-action' }, action));
+            if (!text.childElementCount) text.textContent = labelOf(link);
+            profile.append(text);
+            li.append(profile);
+            accountList.append(li);
+            continue;
+          }
+          const label = labelOf(link);
+          if (!label) continue;
+          const li = linkItem(accountList, link.href, label);
+          if (id === 'wp-admin-bar-logout') li.classList.add('ra-menu-logout');
+        }
+      }
+
+      body.append(root);
+      let opener = null;
+      const api = {
+        root,
+        open(button) {
+          openSheet?.close(false);
+          opener = button;
+          root.hidden = false;
+          body.classList.add('ra-menu-open');
+          button?.setAttribute('aria-expanded', 'true');
+          const currentRow = scroller.querySelector('.ra-menu-current, [aria-current="page"]');
+          scroller.scrollTop = 0;
+          if (currentRow) scroller.scrollTop = Math.max(0, currentRow.offsetTop - 72);
+          close.focus();
+        },
+        close(restore = true) {
+          if (root.hidden) return;
+          root.hidden = true;
+          body.classList.remove('ra-menu-open');
+          opener?.setAttribute('aria-expanded', 'false');
+          if (restore) opener?.focus();
+        }
+      };
+      close.addEventListener('click', () => api.close());
+      panel.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          api.close();
+        } else if (event.key === 'Tab') {
+          const stops = [...panel.querySelectorAll('a[href], button:not([disabled])')].filter(node => node.offsetParent !== null);
+          const first = stops[0];
+          const last = stops[stops.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      return api;
+    }
 
     /* Notices: fold page-level notices behind one button; success messages stay visible. */
     const noticeSelector = ':scope > :is(.notice, div.updated, div.error, .update-nag)';
@@ -324,22 +537,41 @@
       }
     }
 
+    /*
+     * html.ra-mobile scopes the phone stylesheet. An inline script in <head>
+     * sets it before first paint, so the native layout never flashes; this
+     * keeps it in sync when the viewport changes. Notices stay hidden until
+     * they are folded (html.ra-notices-ready).
+     */
+    const root = document.documentElement;
+    let noticesReady = false;
     const sync = () => {
-      body.classList.toggle('ra-mobile-ready', phone.matches);
+      root.classList.toggle('ra-mobile', phone.matches);
       if (phone.matches) {
-        fold();
         summarizeRows();
+        if (noticesReady) fold();
       } else {
         unfold();
         openSheet?.close(false);
+        menuPanel?.close(false);
       }
     };
+    const foldNotices = () => {
+      noticesReady = true;
+      // Reveal first: fold() measures which notices are visible. No paint
+      // happens between these synchronous steps.
+      root.classList.add('ra-notices-ready');
+      if (phone.matches) fold();
+    };
     phone.addEventListener('change', sync);
+    sync();
     // Core's common.js relocates notices on jQuery ready; fold after it.
-    if (window.jQuery) window.jQuery(() => setTimeout(sync));
-    else sync();
-    body.classList.toggle('ra-mobile-ready', phone.matches);
+    if (window.jQuery) window.jQuery(() => setTimeout(foldNotices));
+    else foldNotices();
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  // Footer script: the page above is already parsed, so build the bar now
+  // instead of waiting for DOMContentLoaded.
+  if (document.body && document.getElementById('wpwrap')) start();
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();

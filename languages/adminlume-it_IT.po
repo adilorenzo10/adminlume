@@ -15,9 +15,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: adminlume.php
-#: src/class-settings.php:65
-#: src/class-settings.php:66
-#: src/class-settings.php:119
+#: src/class-settings.php:67
+#: src/class-settings.php:68
+#: src/class-settings.php:121
 msgid "Adminlume"
 msgstr "Adminlume"
 
@@ -36,6 +36,7 @@ msgstr "Un'interfaccia amministrativa WordPress leggera e un dock frontend con p
 msgid "Dilorsoft"
 msgstr "Dilorsoft"
 
+#: src/class-assets.php:218
 #: src/class-chrome.php:176
 #: src/class-chrome.php:463
 msgid "Visit site"
@@ -69,149 +70,151 @@ msgstr "Nascondi"
 msgid "Show admin toolbar"
 msgstr "Mostra barra amministrativa"
 
-#: src/class-assets.php:165
+#: src/class-assets.php:209
 #: src/class-chrome.php:326
 #: src/class-frontendtoolbar.php:129
 msgid "Dashboard"
 msgstr "Bacheca"
 
-#: src/class-settings.php:80
+#: src/class-settings.php:82
 msgid "Personal preferences"
 msgstr "Preferenze personali"
 
-#: src/class-settings.php:96
+#: src/class-settings.php:98
 msgid "Access denied."
 msgstr "Accesso non consentito."
 
-#: src/class-settings.php:99
+#: src/class-settings.php:101
 msgid "Only POST requests are allowed."
 msgstr "Sono consentite solo richieste POST."
 
-#: src/class-settings.php:120
+#: src/class-settings.php:122
 msgid "A softer interface without changing how you work. These preferences apply only to your account."
 msgstr "Un’interfaccia più morbida, senza cambiare il modo in cui lavori. Queste preferenze valgono solo per il tuo utente."
 
-#: src/class-settings.php:123
+#: src/class-settings.php:125
 msgid "Preferences saved."
 msgstr "Preferenze salvate."
 
-#: src/class-settings.php:129
+#: src/class-settings.php:131
 msgid "Appearance"
 msgstr "Aspetto"
 
-#: src/class-settings.php:130
+#: src/class-settings.php:132
 msgid "Enable Adminlume for me"
 msgstr "Abilita Adminlume per me"
 
-#: src/class-settings.php:131
+#: src/class-settings.php:133
 msgid "You can return to the default WordPress appearance at any time."
 msgstr "Puoi tornare all’aspetto WordPress standard in qualsiasi momento."
 
-#: src/class-settings.php:133
+#: src/class-settings.php:135
 msgid "Sidebar and top bar background"
 msgstr "Sfondo sidebar e top bar"
 
-#: src/class-settings.php:135
+#: src/class-settings.php:137
 msgid "Default: black (#000000). Text and icons adapt to light or dark backgrounds. Button colors remain independent."
 msgstr "Predefinito: nero (#000000). Testi e icone si adattano ai colori chiari o scuri. Il colore dei pulsanti rimane indipendente."
 
-#: src/class-settings.php:137
+#: src/class-settings.php:139
 msgid "Accent color"
 msgstr "Colore principale"
 
-#: src/class-settings.php:139
+#: src/class-settings.php:141
 msgid "Button text contrast adjusts automatically."
 msgstr "Il contrasto del testo sui pulsanti viene adattato automaticamente."
 
-#: src/class-settings.php:141
+#: src/class-settings.php:143
 msgid "Panel corner radius"
 msgstr "Arrotondamento pannelli"
 
-#: src/class-settings.php:145
+#: src/class-settings.php:147
 msgctxt "panel corner radius"
 msgid "Subtle"
 msgstr "Discreto"
 
-#: src/class-settings.php:146
+#: src/class-settings.php:148
 msgctxt "panel corner radius"
 msgid "Medium"
 msgstr "Medio"
 
-#: src/class-settings.php:147
+#: src/class-settings.php:149
 msgctxt "panel corner radius"
 msgid "Soft"
 msgstr "Morbido"
 
-#: src/class-settings.php:156
+#: src/class-settings.php:164
 msgid "Save preferences"
 msgstr "Salva preferenze"
 
-#: src/class-settings.php:158
+#: src/class-settings.php:166
 msgid "On your site, only your admin toolbar is restyled; visitors see no changes. No remote fonts, tracking, or frameworks. The block editor and third-party plugins keep their own controls."
 msgstr "Sul sito, solo la tua barra amministrativa riceve lo stesso stile: nessuna modifica per i visitatori. Nessun font remoto, tracciamento o framework. Editor a blocchi e plugin esterni mantengono i propri controlli."
 
-#: src/class-assets.php:138
+#: src/class-assets.php:182
 msgid "Command palette"
 msgstr "Palette dei comandi"
 
-#: src/class-assets.php:139
+#: src/class-assets.php:183
 msgid "Search screens, actions and tools…"
 msgstr "Cerca schermate, azioni e strumenti…"
 
-#: src/class-assets.php:140
+#: src/class-assets.php:184
 msgid "Results"
 msgstr "Risultati"
 
 #. translators: %s: Text typed into the command palette.
-#: src/class-assets.php:142
+#: src/class-assets.php:186
 #, php-format
 msgid "No results for “%s”"
 msgstr "Nessun risultato per «%s»"
 
 #. translators: %d: Number of command palette results.
-#: src/class-assets.php:144
+#: src/class-assets.php:188
 #, php-format
 msgid "%d results"
 msgstr "%d risultati"
 
-#: src/class-assets.php:146
-#: src/class-assets.php:167
+#: src/class-assets.php:190
+#: src/class-assets.php:211
 msgid "Create"
 msgstr "Crea"
 
-#: src/class-assets.php:147
+#: src/class-assets.php:191
 msgid "Go to"
 msgstr "Vai a"
 
-#: src/class-assets.php:148
+#: src/class-assets.php:192
 msgid "Notifications and tools"
 msgstr "Notifiche e strumenti"
 
-#: src/class-assets.php:149
+#: src/class-assets.php:193
+#: src/class-assets.php:217
 msgid "Site"
 msgstr "Sito"
 
-#: src/class-assets.php:150
+#: src/class-assets.php:194
+#: src/class-assets.php:220
 msgid "Account"
 msgstr "Account"
 
-#: src/class-assets.php:95
+#: src/class-assets.php:139
 msgid "WordPress"
 msgstr "WordPress"
 
-#: src/class-assets.php:96
+#: src/class-assets.php:140
 msgid "Open WordPress commands"
 msgstr "Apri i comandi di WordPress"
 
-#: src/class-assets.php:151
+#: src/class-assets.php:195
 msgid "to navigate"
 msgstr "per spostarti"
 
-#: src/class-assets.php:152
+#: src/class-assets.php:196
 msgid "to open"
 msgstr "per aprire"
 
-#: src/class-assets.php:153
+#: src/class-assets.php:197
 msgid "to close"
 msgstr "per chiudere"
 
@@ -227,6 +230,7 @@ msgstr "Ctrl K"
 msgid "More tools"
 msgstr "Altri strumenti"
 
+#: src/class-assets.php:219
 #: src/class-chrome.php:262
 msgid "From other plugins"
 msgstr "Da altri plugin"
@@ -236,7 +240,7 @@ msgstr "Da altri plugin"
 msgid "Adminlume preferences"
 msgstr "Preferenze Adminlume"
 
-#: src/class-assets.php:170
+#: src/class-assets.php:214
 #: src/class-chrome.php:307
 msgid "No notifications"
 msgstr "Nessuna notifica"
@@ -269,67 +273,79 @@ msgstr "Notifiche: %s"
 msgid "Search the site for “%s”"
 msgstr "Cerca «%s» nel sito"
 
-#: src/class-assets.php:168
+#: src/class-assets.php:212
 #: src/class-frontendtoolbar.php:137
 msgid "Search"
 msgstr "Cerca"
 
-#: src/class-assets.php:145
+#: src/class-assets.php:189
 msgid "1 result"
 msgstr "1 risultato"
 
-#: src/class-assets.php:164
+#: src/class-assets.php:208
 msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
-#: src/class-assets.php:169
+#: src/class-assets.php:213
 msgid "Notifications"
 msgstr "Notifiche"
 
-#: src/class-assets.php:171
+#: src/class-assets.php:215
 msgid "Menu"
 msgstr "Menu"
 
-#: src/class-assets.php:172
+#: src/class-assets.php:216
 msgid "Close"
 msgstr "Chiudi"
 
 #. translators: %d: Number of folded admin notices (two or more).
-#: src/class-assets.php:174
+#: src/class-assets.php:222
 #, php-format
 msgid "%d notices"
 msgstr "%d avvisi"
 
-#: src/class-assets.php:175
+#: src/class-assets.php:223
 msgid "1 notice"
 msgstr "1 avviso"
 
-#: src/class-assets.php:176
+#: src/class-assets.php:224
 msgctxt "admin notices"
 msgid "Show"
 msgstr "Mostra"
 
-#: src/class-assets.php:177
+#: src/class-assets.php:225
 msgctxt "admin notices"
 msgid "Hide"
 msgstr "Nascondi"
 
-#: src/class-assets.php:86
+#: src/class-assets.php:130
 msgid "Needs attention"
 msgstr "Da gestire"
 
-#: src/class-assets.php:203
+#: src/class-assets.php:251
 msgid "Orders to fulfil"
 msgstr "Ordini da evadere"
 
-#: src/class-assets.php:206
+#: src/class-assets.php:254
 msgid "Comments awaiting moderation"
 msgstr "Commenti in attesa di moderazione"
 
-#: src/class-assets.php:209
+#: src/class-assets.php:257
 msgid "Draft posts"
 msgstr "Articoli in bozza"
 
-#: src/class-assets.php:212
+#: src/class-assets.php:260
 msgid "Updates available"
 msgstr "Aggiornamenti disponibili"
+
+#: src/class-settings.php:158
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+#: src/class-settings.php:159
+msgid "Show the invitation to install the WooCommerce mobile app"
+msgstr "Mostra l'invito a installare l'app mobile di WooCommerce"
+
+#: src/class-settings.php:160
+msgid "Hidden by default on phones and tablets while Adminlume is enabled."
+msgstr "Nascosto per impostazione predefinita su smartphone e tablet quando Adminlume è attivo."

@@ -22,7 +22,7 @@ Features include:
 * Independently scrolling desktop navigation.
 * A 48px workspace header with breadcrumb, environment badge, grouped notifications, and a keyboard command palette.
 * The same command palette in the front-end dock, including site search.
-* A phone layout for classic admin screens: a bottom navigation bar, a full-screen command palette, folded admin notices, a sticky save button, list rows with key details, and a Dashboard summary of pending work.
+* A phone layout for classic admin screens: a bottom navigation bar, a full-screen menu that replaces the top bar, a full-screen command palette, folded admin notices, a sticky save button, list rows with key details, and a Dashboard summary of pending work. WooCommerce's "get the app" banners are hidden by default (a personal preference shows them).
 * Native WordPress navigation, permissions, and responsive controls.
 * Conditional styles for media dialogs and relevant WooCommerce screens.
 * A translucent charcoal front-end dock with separate native site and account actions.
