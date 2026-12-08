@@ -4,7 +4,7 @@
  *   sheets built from the toolbar's own links, and a full-screen menu built
  *   from the native admin menu and toolbar (the top bar is hidden on phones);
  * - admin notices folded behind one disclosure button;
- * - list-row summaries and a Dashboard summary.
+ * - card lists for post types, list-row summaries and a Dashboard summary.
  * Everything is undone when the viewport returns to the desktop layout.
  */
 (() => {
@@ -31,7 +31,12 @@
       notices: '%d notices',
       noticesOne: '1 notice',
       showNotices: 'Show',
-      hideNotices: 'Hide'
+      hideNotices: 'Hide',
+      rowActions: 'Actions for %s',
+      select: 'Select',
+      selectAll: 'Select all',
+      done: 'Done',
+      filters: 'Filters'
     }, window.roundedAdminMobile || {});
     const phone = matchMedia('(max-width: 782px)');
     const byId = id => document.getElementById(`wp-admin-bar-${id}`);
@@ -472,52 +477,216 @@
       { name: 'date' },
       { name: 'role' }
     ];
+    const summarizeRow = row => {
+      const primary = row.querySelector(':scope > .column-primary');
+      if (!primary || row.dataset.raSummarized) return;
+      row.dataset.raSummarized = '1';
+      const meta = element('div', { class: 'ra-row-meta' });
+      for (const column of rowColumns) {
+        const cell = row.querySelector(`:scope > td.column-${column.name}:not(.hidden)`);
+        if (!cell) continue;
+        // Products show price and stock; their publish date adds little.
+        if (column.name === 'date' && row.querySelector(':scope > td.column-price')) continue;
+        if (column.thumb) {
+          const image = cell.querySelector('img');
+          if (image) {
+            const thumb = element('span', { class: 'ra-row-thumb', 'aria-hidden': 'true' });
+            const copy = image.cloneNode(false);
+            copy.removeAttribute('srcset');
+            copy.removeAttribute('sizes');
+            copy.alt = '';
+            thumb.append(copy);
+            primary.prepend(thumb);
+            row.classList.add('ra-has-thumb');
+          }
+          continue;
+        }
+        const chip = element('span', { class: `ra-row-chip ra-row-${column.name}` });
+        if (column.clone) {
+          const copy = cell.cloneNode(true);
+          copy.querySelectorAll('.screen-reader-text, .row-actions, button, input, script').forEach(node => node.remove());
+          copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+          chip.append(...copy.childNodes);
+        } else if (column.name === 'date' && cell.querySelector('br')) {
+          // "Published<br>date": keep only the date; drafts and scheduled posts get a state pill instead.
+          const copy = cell.cloneNode(true);
+          copy.querySelectorAll('.screen-reader-text, .row-actions, button').forEach(node => node.remove());
+          const parts = copy.innerHTML.split(/<br\s*\/?>/i);
+          const holder = element('span');
+          holder.innerHTML = parts.slice(1).join(' ');
+          chip.textContent = holder.textContent.replace(/\s+/g, ' ').trim();
+        } else {
+          // Hidden cells have no layout, so innerText would drop line breaks.
+          const copy = cell.cloneNode(true);
+          copy.querySelectorAll('.screen-reader-text, .row-actions, button').forEach(node => node.remove());
+          copy.querySelectorAll('br').forEach(node => node.replaceWith(' · '));
+          chip.textContent = copy.textContent.replace(/\s+/g, ' ').trim();
+        }
+        if (chip.textContent.trim() && chip.textContent.trim() !== '–') meta.append(chip);
+      }
+      if (!meta.childElementCount) return;
+      const anchor = primary.querySelector(':scope > .row-actions, :scope > .toggle-row');
+      primary.insertBefore(meta, anchor);
+    };
+    const listRows = table => table.querySelectorAll(':scope > tbody > tr:not(.inline-edit-row):not(.no-items)');
     let rowsSummarized = false;
     const summarizeRows = () => {
       if (rowsSummarized) return;
       rowsSummarized = true;
-      for (const row of document.querySelectorAll('.wp-list-table > tbody > tr:not(.inline-edit-row):not(.no-items)')) {
-        const primary = row.querySelector(':scope > .column-primary');
-        if (!primary || primary.querySelector('.ra-row-meta')) continue;
-        const meta = element('div', { class: 'ra-row-meta' });
-        for (const column of rowColumns) {
-          const cell = row.querySelector(`:scope > td.column-${column.name}:not(.hidden)`);
-          if (!cell) continue;
-          // Products show price and stock; their publish date adds little.
-          if (column.name === 'date' && row.querySelector(':scope > td.column-price')) continue;
-          if (column.thumb) {
-            const image = cell.querySelector('img');
-            if (image) {
-              const thumb = element('span', { class: 'ra-row-thumb', 'aria-hidden': 'true' });
-              const copy = image.cloneNode(false);
-              copy.removeAttribute('srcset');
-              copy.removeAttribute('sizes');
-              copy.alt = '';
-              thumb.append(copy);
-              primary.prepend(thumb);
-              row.classList.add('ra-has-thumb');
-            }
-            continue;
-          }
-          const chip = element('span', { class: `ra-row-chip ra-row-${column.name}` });
-          if (column.clone) {
-            const copy = cell.cloneNode(true);
-            copy.querySelectorAll('.screen-reader-text, .row-actions, button, input, script').forEach(node => node.remove());
-            copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-            chip.append(...copy.childNodes);
-          } else {
-            // Hidden cells have no layout, so innerText would drop line breaks.
-            const copy = cell.cloneNode(true);
-            copy.querySelectorAll('.screen-reader-text, .row-actions, button').forEach(node => node.remove());
-            copy.querySelectorAll('br').forEach(node => node.replaceWith(' · '));
-            chip.textContent = copy.textContent.replace(/\s+/g, ' ').trim();
-          }
-          if (chip.textContent.trim() && chip.textContent.trim() !== '–') meta.append(chip);
-        }
-        if (!meta.childElementCount) continue;
-        const anchor = primary.querySelector(':scope > .row-actions, :scope > .toggle-row');
-        primary.insertBefore(meta, anchor);
+      for (const table of document.querySelectorAll('.wp-list-table')) listRows(table).forEach(summarizeRow);
+    };
+
+    /*
+     * Post-type lists (Posts, Pages, Products, custom types) become a list of
+     * cards on phones: the title link covers the whole card, a "More" button
+     * opens the native row actions in a sheet, filters open on demand, and
+     * checkboxes appear only in selection mode. Everything stays the native
+     * form, links and buttons; wider viewports never see these classes' styles.
+     */
+    const cardTable = document.querySelector('body.edit-php:not(.post-type-shop_order) table.wp-list-table:is(.posts, .pages)');
+    let cardsReady = false;
+    let actionSheet = null;
+    const actionLabel = action => {
+      const copy = action.cloneNode(true);
+      copy.querySelectorAll('.screen-reader-text').forEach(node => node.remove());
+      return copy.textContent.replace(/\s+/g, ' ').trim();
+    };
+    const openActions = (row, button) => {
+      const title = row.querySelector('a.row-title');
+      actionSheet.root.querySelector('.ra-sheet-title').textContent = title ? title.textContent.trim() : '';
+      actionSheet.list.replaceChildren();
+      for (const action of row.querySelectorAll(':scope > .column-primary > .row-actions > span > :is(a, button)')) {
+        const label = actionLabel(action);
+        if (!label) continue;
+        const item = element('li');
+        // Links stay links; activating either one runs the original control, so core and plugin handlers still apply.
+        const control = action.tagName === 'A' && action.getAttribute('href')
+          ? element('a', { href: action.href, class: 'ra-sheet-link' })
+          : element('button', { type: 'button', class: 'ra-sheet-link' });
+        control.append(element('span', { class: 'ra-sheet-label' }, label));
+        if (action.closest('.trash, .delete') || action.matches('.submitdelete')) control.classList.add('ra-sheet-danger');
+        control.addEventListener('click', event => {
+          event.preventDefault();
+          actionSheet.close(false);
+          action.click();
+        });
+        item.append(control);
+        actionSheet.list.append(item);
       }
+      // Destructive actions (Trash, Delete permanently) go last.
+      actionSheet.list.append(...actionSheet.list.querySelectorAll(':scope > li:has(.ra-sheet-danger)'));
+      actionSheet.open(button);
+    };
+    const prepareCard = row => {
+      const primary = row.querySelector(':scope > .column-primary');
+      if (!primary || primary.querySelector(':scope > .ra-row-more')) return;
+      summarizeRow(row);
+      const title = primary.querySelector('a.row-title');
+      const strong = title?.closest('strong');
+      // Post states (" — Draft", " — Front Page") move from the title into the meta line as pills.
+      const states = [...primary.querySelectorAll('.post-state')].map(state => state.textContent.replace(/[\s,]+$/, '').trim()).filter(Boolean);
+      if (strong && title && title.parentNode === strong) {
+        const extra = element('span', { class: 'ra-title-extra' });
+        while (title.nextSibling) extra.append(title.nextSibling);
+        if (extra.childNodes.length) strong.append(extra);
+      }
+      if (states.length) {
+        let meta = primary.querySelector(':scope > .ra-row-meta');
+        if (!meta) {
+          meta = element('div', { class: 'ra-row-meta' });
+          primary.insertBefore(meta, primary.querySelector(':scope > .row-actions, :scope > .toggle-row'));
+        }
+        meta.prepend(...states.map(state => element('span', { class: 'ra-row-state' }, state)));
+      }
+      if (!primary.querySelector(':scope > .row-actions > span > :is(a, button)')) return;
+      const name = title ? title.textContent.trim() : '';
+      const more = element('button', {
+        type: 'button',
+        class: 'ra-row-more',
+        'aria-haspopup': 'dialog',
+        'aria-expanded': 'false',
+        'aria-label': strings.rowActions.replace('%s', name)
+      });
+      more.addEventListener('click', () => openActions(row, more));
+      primary.append(more);
+    };
+    const buildCards = () => {
+      if (cardsReady || !cardTable) return;
+      cardsReady = true;
+      cardTable.classList.add('ra-cards');
+      actionSheet = sheet('row', '');
+      listRows(cardTable).forEach(prepareCard);
+      // Quick Edit replaces a row after saving; prepare the new one too.
+      const tbody = cardTable.tBodies[0];
+      if (tbody) {
+        new MutationObserver(records => {
+          for (const record of records) {
+            for (const node of record.addedNodes) {
+              if (node.nodeType === 1 && node.matches('tr:not(.inline-edit-row):not(.no-items)')) prepareCard(node);
+            }
+          }
+        }).observe(tbody, { childList: true });
+      }
+
+      const form = cardTable.closest('form');
+      const search = form?.querySelector('p.search-box input[type="search"]');
+      search?.setAttribute('enterkeyhint', 'search');
+      const top = form?.querySelector('.tablenav.top');
+      if (!top) return;
+      const tools = element('div', { class: 'ra-list-tools' });
+
+      // Filters (dates, categories, product type...) are hidden by core on phones; open them on demand.
+      const filters = [...top.querySelectorAll(':scope > .actions:not(.bulkactions)')].filter(group => group.querySelector('select, input:not([type="hidden"])'));
+      if (filters.length) {
+        const id = 'ra-list-filters';
+        filters[0].id ||= id;
+        const toggle = element('button', { type: 'button', class: 'button ra-list-filter', 'aria-expanded': 'false', 'aria-controls': filters[0].id }, strings.filters);
+        toggle.addEventListener('click', () => {
+          const open = !top.classList.contains('ra-filters-open');
+          top.classList.toggle('ra-filters-open', open);
+          toggle.setAttribute('aria-expanded', String(open));
+          if (open) filters[0].querySelector('select, input:not([type="hidden"])')?.focus();
+        });
+        tools.append(toggle);
+      }
+
+      // Selection mode: checkboxes, "Select all", and the bulk-action bar.
+      const boxes = () => [...cardTable.querySelectorAll(':scope > tbody > tr > .check-column input[type="checkbox"]')];
+      if (boxes().length) {
+        const selectButton = element('button', { type: 'button', class: 'button ra-list-select', 'aria-pressed': 'false' }, strings.select);
+        const allButton = element('button', { type: 'button', class: 'button ra-list-select-all' }, strings.selectAll);
+        const setSelecting = on => {
+          cardTable.classList.toggle('ra-selecting', on);
+          body.classList.toggle('ra-list-selecting', on);
+          selectButton.textContent = on ? strings.done : strings.select;
+          selectButton.setAttribute('aria-pressed', String(on));
+          if (!on) {
+            for (const box of boxes()) {
+              if (box.checked) box.click();
+            }
+          }
+        };
+        selectButton.addEventListener('click', () => setSelecting(!cardTable.classList.contains('ra-selecting')));
+        allButton.addEventListener('click', () => {
+          const all = boxes();
+          const target = all.some(box => !box.checked);
+          for (const box of all) {
+            if (box.checked !== target) box.click();
+          }
+        });
+        // While selecting, tapping a card toggles its checkbox instead of opening it.
+        cardTable.addEventListener('click', event => {
+          if (!cardTable.classList.contains('ra-selecting')) return;
+          const row = event.target.closest('tbody > tr');
+          if (!row || event.target.closest('input, label, .ra-row-more') || row.matches('.inline-edit-row')) return;
+          const box = row.querySelector(':scope > .check-column input[type="checkbox"]');
+          if (!box) return;
+          event.preventDefault();
+          box.click();
+        });
+        tools.append(allButton, selectButton);
+      }
+      if (tools.childElementCount) top.prepend(tools);
     };
 
     /* Dashboard: a short list of pending work above the widgets (phones only, via CSS). */
@@ -552,6 +721,7 @@
     const sync = () => {
       root.classList.toggle('ra-mobile', phone.matches);
       if (phone.matches) {
+        buildCards();
         summarizeRows();
         if (noticesReady) fold();
       } else {

@@ -255,6 +255,12 @@ final class Assets {
 			'noticesOne'      => __( '1 notice', 'adminlume' ),
 			'showNotices'     => _x( 'Show', 'admin notices', 'adminlume' ),
 			'hideNotices'     => _x( 'Hide', 'admin notices', 'adminlume' ),
+			/* translators: %s: Title of a post, page, or product in a list. */
+			'rowActions'      => __( 'Actions for %s', 'adminlume' ),
+			'select'          => _x( 'Select', 'list selection mode', 'adminlume' ),
+			'selectAll'       => __( 'Select all', 'adminlume' ),
+			'done'            => _x( 'Done', 'list selection mode', 'adminlume' ),
+			'filters'         => __( 'Filters', 'adminlume' ),
 		);
 	}
 

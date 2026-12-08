@@ -2,23 +2,23 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Adminlume 0.6.0\n"
+"Project-Id-Version: Adminlume 0.7.1\n"
 "Report-Msgid-Bugs-To: https://github.com/adilorenzo10/adminlume/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T14:12:00+00:00\n"
+"POT-Creation-Date: 2026-12-08T15:13:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: adminlume\n"
 
 #. Plugin Name of the plugin
 #: adminlume.php
-#: src/class-settings.php:67
-#: src/class-settings.php:68
-#: src/class-settings.php:121
+#: src/class-settings.php:78
+#: src/class-settings.php:79
+#: src/class-settings.php:173
 msgid "Adminlume"
 msgstr ""
 
@@ -78,7 +78,7 @@ msgid "1 result"
 msgstr ""
 
 #: src/class-assets.php:194
-#: src/class-assets.php:226
+#: src/class-assets.php:243
 msgid "Create"
 msgstr ""
 
@@ -91,12 +91,12 @@ msgid "Notifications and tools"
 msgstr ""
 
 #: src/class-assets.php:197
-#: src/class-assets.php:232
+#: src/class-assets.php:249
 msgid "Site"
 msgstr ""
 
 #: src/class-assets.php:198
-#: src/class-assets.php:235
+#: src/class-assets.php:252
 msgid "Account"
 msgstr ""
 
@@ -116,82 +116,106 @@ msgstr ""
 msgid "to close"
 msgstr ""
 
-#: src/class-assets.php:223
+#: src/class-assets.php:240
 msgid "Quick navigation"
 msgstr ""
 
-#: src/class-assets.php:224
+#: src/class-assets.php:241
 #: src/class-chrome.php:326
 #: src/class-frontendtoolbar.php:129
 msgid "Dashboard"
 msgstr ""
 
-#: src/class-assets.php:227
+#: src/class-assets.php:244
 #: src/class-frontendtoolbar.php:137
 msgid "Search"
 msgstr ""
 
-#: src/class-assets.php:228
+#: src/class-assets.php:245
 msgid "Notifications"
 msgstr ""
 
-#: src/class-assets.php:229
+#: src/class-assets.php:246
 #: src/class-chrome.php:307
 msgid "No notifications"
 msgstr ""
 
-#: src/class-assets.php:230
+#: src/class-assets.php:247
 msgid "Menu"
 msgstr ""
 
-#: src/class-assets.php:231
+#: src/class-assets.php:248
 msgid "Close"
 msgstr ""
 
-#: src/class-assets.php:233
+#: src/class-assets.php:250
 #: src/class-chrome.php:176
 #: src/class-chrome.php:463
 msgid "Visit site"
 msgstr ""
 
-#: src/class-assets.php:234
+#: src/class-assets.php:251
 #: src/class-chrome.php:262
 msgid "From other plugins"
 msgstr ""
 
 #. translators: %d: Number of folded admin notices (two or more).
-#: src/class-assets.php:237
+#: src/class-assets.php:254
 #, php-format
 msgid "%d notices"
 msgstr ""
 
-#: src/class-assets.php:238
+#: src/class-assets.php:255
 msgid "1 notice"
 msgstr ""
 
-#: src/class-assets.php:239
+#: src/class-assets.php:256
 msgctxt "admin notices"
 msgid "Show"
 msgstr ""
 
-#: src/class-assets.php:240
+#: src/class-assets.php:257
 msgctxt "admin notices"
 msgid "Hide"
 msgstr ""
 
-#: src/class-assets.php:266
+#. translators: %s: Title of a post, page, or product in a list.
+#: src/class-assets.php:259
+#, php-format
+msgid "Actions for %s"
+msgstr ""
+
+#: src/class-assets.php:260
+msgctxt "list selection mode"
+msgid "Select"
+msgstr ""
+
+#: src/class-assets.php:261
+msgid "Select all"
+msgstr ""
+
+#: src/class-assets.php:262
+msgctxt "list selection mode"
+msgid "Done"
+msgstr ""
+
+#: src/class-assets.php:263
+msgid "Filters"
+msgstr ""
+
+#: src/class-assets.php:289
 msgid "Orders to fulfil"
 msgstr ""
 
-#: src/class-assets.php:269
+#: src/class-assets.php:292
 msgid "Comments awaiting moderation"
 msgstr ""
 
-#: src/class-assets.php:272
+#: src/class-assets.php:295
 msgid "Draft posts"
 msgstr ""
 
-#: src/class-assets.php:275
+#: src/class-assets.php:298
 msgid "Updates available"
 msgstr ""
 
@@ -268,89 +292,158 @@ msgstr ""
 msgid "Search the site for “%s”"
 msgstr ""
 
-#: src/class-settings.php:82
+#: src/class-settings.php:93
 msgid "Personal preferences"
 msgstr ""
 
-#: src/class-settings.php:98
+#: src/class-settings.php:109
+#: src/class-settings.php:135
 msgid "Access denied."
 msgstr ""
 
-#: src/class-settings.php:101
+#: src/class-settings.php:112
+#: src/class-settings.php:138
 msgid "Only POST requests are allowed."
 msgstr ""
 
-#: src/class-settings.php:122
+#: src/class-settings.php:174
 msgid "A softer interface without changing how you work. These preferences apply only to your account."
 msgstr ""
 
-#: src/class-settings.php:125
+#: src/class-settings.php:177
 msgid "Preferences saved."
 msgstr ""
 
-#: src/class-settings.php:131
+#: src/class-settings.php:183
 msgid "Appearance"
 msgstr ""
 
-#: src/class-settings.php:132
+#: src/class-settings.php:184
 msgid "Enable Adminlume for me"
 msgstr ""
 
-#: src/class-settings.php:133
+#: src/class-settings.php:185
 msgid "You can return to the default WordPress appearance at any time."
 msgstr ""
 
-#: src/class-settings.php:135
+#: src/class-settings.php:187
 msgid "Sidebar and top bar background"
 msgstr ""
 
-#: src/class-settings.php:137
+#: src/class-settings.php:189
 msgid "Default: black (#000000). Text and icons adapt to light or dark backgrounds. Button colors remain independent."
 msgstr ""
 
-#: src/class-settings.php:139
+#: src/class-settings.php:191
 msgid "Accent color"
 msgstr ""
 
-#: src/class-settings.php:141
+#: src/class-settings.php:193
 msgid "Button text contrast adjusts automatically."
 msgstr ""
 
-#: src/class-settings.php:143
+#: src/class-settings.php:195
 msgid "Panel corner radius"
 msgstr ""
 
-#: src/class-settings.php:147
+#: src/class-settings.php:199
 msgctxt "panel corner radius"
 msgid "Subtle"
 msgstr ""
 
-#: src/class-settings.php:148
+#: src/class-settings.php:200
 msgctxt "panel corner radius"
 msgid "Medium"
 msgstr ""
 
-#: src/class-settings.php:149
+#: src/class-settings.php:201
 msgctxt "panel corner radius"
 msgid "Soft"
 msgstr ""
 
-#: src/class-settings.php:158
+#: src/class-settings.php:210
 msgid "WooCommerce"
 msgstr ""
 
-#: src/class-settings.php:159
+#: src/class-settings.php:211
 msgid "Show the invitation to install the WooCommerce mobile app"
 msgstr ""
 
-#: src/class-settings.php:160
+#: src/class-settings.php:212
 msgid "Hidden by default on phones and tablets while Adminlume is enabled."
 msgstr ""
 
-#: src/class-settings.php:164
+#: src/class-settings.php:216
 msgid "Save preferences"
 msgstr ""
 
-#: src/class-settings.php:166
+#: src/class-settings.php:221
 msgid "On your site, only your admin toolbar is restyled; visitors see no changes. No remote fonts, tracking, or frameworks. The block editor and third-party plugins keep their own controls."
+msgstr ""
+
+#: src/class-settings.php:232
+msgid "Use 3 to 50 lowercase letters, numbers, or hyphens, and avoid WordPress names such as admin, login, or wp-admin."
+msgstr ""
+
+#: src/class-settings.php:233
+msgid "A page or post already uses that address. Choose another one."
+msgstr ""
+
+#: src/class-settings.php:240
+msgid "Site settings"
+msgstr ""
+
+#: src/class-settings.php:241
+msgid "Only administrators see these settings. They apply to everyone who signs in to this site."
+msgstr ""
+
+#: src/class-settings.php:246
+msgid "Site settings saved."
+msgstr ""
+
+#. translators: %s: login URL.
+#: src/class-settings.php:250
+#, php-format
+msgid "Your login address is now %s. Bookmark it."
+msgstr ""
+
+#: src/class-settings.php:259
+msgid "Login screen"
+msgstr ""
+
+#: src/class-settings.php:260
+msgid "Use the Adminlume design on the login screen"
+msgstr ""
+
+#: src/class-settings.php:261
+msgid "Shows the site icon and name, with larger fields that fit phones. The site icon is set in Settings > General."
+msgstr ""
+
+#: src/class-settings.php:263
+msgid "Login address"
+msgstr ""
+
+#: src/class-settings.php:266
+msgctxt "login address placeholder"
+msgid "my-login"
+msgstr ""
+
+#: src/class-settings.php:268
+msgid "Replaces wp-login.php with a private address. Visitors who are not signed in get a \"page not found\" error on wp-login.php and wp-admin. After you sign in, the dashboard stays at wp-admin. Leave empty to use wp-login.php."
+msgstr ""
+
+#: src/class-settings.php:269
+msgid "Bookmark the new address. If you lose it, add define( 'ADMINLUME_DISABLE_CUSTOM_LOGIN', true ); to wp-config.php, or deactivate Adminlume."
+msgstr ""
+
+#: src/class-settings.php:272
+msgid "Not available on multisite networks."
+msgstr ""
+
+#: src/class-settings.php:274
+msgid "Disabled by ADMINLUME_DISABLE_CUSTOM_LOGIN in wp-config.php."
+msgstr ""
+
+#: src/class-settings.php:278
+msgid "Save site settings"
 msgstr ""

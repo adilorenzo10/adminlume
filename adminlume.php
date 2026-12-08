@@ -36,6 +36,7 @@ require_once __DIR__ . '/src/class-settings.php';
 require_once __DIR__ . '/src/class-assets.php';
 require_once __DIR__ . '/src/class-chrome.php';
 require_once __DIR__ . '/src/class-frontendtoolbar.php';
+require_once __DIR__ . '/src/class-login.php';
 
 add_action(
 	'plugins_loaded',
@@ -44,5 +45,6 @@ add_action(
 		( new Assets( __FILE__ ) )->register();
 		( new Chrome() )->register();
 		( new FrontendToolbar( __FILE__ ) )->register();
+		( new Login( __FILE__ ) )->register();
 	}
 );

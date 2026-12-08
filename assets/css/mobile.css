@@ -617,60 +617,333 @@
   html.ra-mobile body.rounded-admin .wp-list-table .column-primary .order_status.small-screen-only mark { max-width: 100%; line-height: 26px; }
   html.ra-mobile body.rounded-admin .wp-list-table .column-primary .order_status.small-screen-only mark > span { margin: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-  /* Status filters: one scrollable row instead of several centred lines. */
+  /* Page header: the primary "Add" action as a compact pill, secondary actions as quiet links. */
+  html.ra-mobile body.rounded-admin .wrap > h1.wp-heading-inline { margin: 4px 8px 8px 0; font-size: 26px; line-height: 34px; vertical-align: middle; }
+  html.ra-mobile body.rounded-admin .wrap > .page-title-action {
+    top: 0;
+    min-height: 34px;
+    margin: 0 4px 8px 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #2c3338;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 34px;
+    vertical-align: middle;
+  }
+  html.ra-mobile body.rounded-admin .wrap > h1.wp-heading-inline + .page-title-action {
+    padding: 0 14px;
+    background: var(--ra-accent, #303030);
+    color: var(--ra-accent-text, #fff);
+  }
+
+  /* Status filters: one scrollable row of pills. */
   html.ra-mobile body.rounded-admin .wrap ul.subsubsub {
     display: flex;
     float: none;
-    gap: 0 2px;
-    max-width: 100%;
-    margin: 8px 0;
+    gap: 8px;
+    max-width: none;
+    margin: 4px -12px 10px;
+    padding: 2px 12px;
     overflow-x: auto;
+    font-size: 0;
     text-align: start;
     white-space: nowrap;
     scrollbar-width: none;
   }
-  html.ra-mobile body.rounded-admin .wrap ul.subsubsub > li { flex: 0 0 auto; }
+  html.ra-mobile body.rounded-admin .wrap ul.subsubsub::-webkit-scrollbar { display: none; }
+  /* font-size: 0 hides the " |" separators, which are bare text nodes. */
+  html.ra-mobile body.rounded-admin .wrap ul.subsubsub > li { flex: 0 0 auto; margin: 0; padding: 0; }
+  html.ra-mobile body.rounded-admin .wrap ul.subsubsub > li > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid #dcdcde;
+    border-radius: 999px;
+    background: #fff;
+    color: #1d2327;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+  }
+  html.ra-mobile body.rounded-admin .wrap ul.subsubsub > li > a .count { color: #646970; font-weight: 400; }
+  html.ra-mobile body.rounded-admin .wrap ul.subsubsub > li > a.current {
+    border-color: transparent;
+    background: var(--ra-accent, #303030);
+    color: var(--ra-accent-text, #fff);
+  }
+  html.ra-mobile body.rounded-admin .wrap ul.subsubsub > li > a.current .count { color: inherit; opacity: .75; }
+  html.ra-mobile body.rounded-admin .wrap ul.subsubsub > li > a:focus-visible { outline: 2px solid var(--ra-accent, #303030); outline-offset: 2px; box-shadow: none; }
 
-  /* Search: field and button on one line. */
+  /* Search: one rounded field with an icon; Enter (the keyboard's Search key) submits. */
   html.ra-mobile body.rounded-admin .wrap p.search-box {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 8px;
-    position: static;
+    display: block;
+    position: relative;
     float: none;
     width: 100%;
     height: auto;
-    margin: 8px 0 12px;
+    margin: 0 0 10px;
   }
-  /* Core gives the field a full-width rule; let it share the line instead. */
-  html.ra-mobile body.rounded-admin .wrap p.search-box input[type="search"] { flex: 1 1 auto; width: auto !important; min-width: 0; margin: 0; }
-  html.ra-mobile body.rounded-admin .wrap p.search-box .button { flex: 0 0 auto; margin: 0; }
+  html.ra-mobile body.rounded-admin .wrap p.search-box input[type="search"] {
+    width: 100% !important;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 14px 0 42px;
+    border: 1px solid #dcdcde;
+    border-radius: 12px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23646970' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.75'/%3E%3Cpath d='m13 13 4.5 4.5'/%3E%3C/svg%3E") 14px center / 18px no-repeat;
+    box-shadow: none;
+  }
+  html.ra-mobile body.rounded-admin .wrap p.search-box input[type="search"]:focus { border-color: var(--ra-accent, #303030); box-shadow: 0 0 0 1px var(--ra-accent, #303030); }
+  /* The submit button stays for keyboards and assistive technology, out of sight. */
+  html.ra-mobile body.rounded-admin .wrap p.search-box :is(.button, input[type="submit"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
+  html.ra-mobile body.rounded-admin .wrap p.search-box :is(.button, input[type="submit"]):focus { position: static; width: auto; height: auto; margin: 8px 0 0; padding: 0 12px; clip-path: none; }
 
-  /* Top pagination: one compact row; the full control stays at the bottom. */
-  html.ra-mobile body.rounded-admin .tablenav.top { height: auto; margin: 0 0 8px; padding: 0; }
-  html.ra-mobile body.rounded-admin .tablenav.top .tablenav-pages { display: flex; align-items: center; justify-content: space-between; float: none; width: 100%; margin: 0; }
-  html.ra-mobile body.rounded-admin .tablenav.top .tablenav-pages .displaying-num { display: inline; margin: 0; }
+  /* Top row: Filters and Select on the left, compact pagination on the right. */
+  html.ra-mobile body.rounded-admin .tablenav.top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    margin: 0 0 10px;
+    padding: 0;
+  }
+  html.ra-mobile body.rounded-admin .tablenav.top > br.clear { display: none; }
+  html.ra-mobile body.rounded-admin .tablenav.top .tablenav-pages { display: flex; flex: 1 1 auto; align-items: center; justify-content: flex-end; float: none; width: auto; margin: 0 0 0 auto; }
+  html.ra-mobile body.rounded-admin .tablenav.top .tablenav-pages .displaying-num { display: inline; margin: 0 auto 0 0; color: #646970; }
+  html.ra-mobile body.rounded-admin .tablenav.top:has(.ra-list-tools) .tablenav-pages .displaying-num { display: none; }
   html.ra-mobile body.rounded-admin .tablenav.top .tablenav-pages .pagination-links { display: flex; align-items: center; gap: 4px; margin: 0; }
   html.ra-mobile body.rounded-admin .tablenav.top .tablenav-pages :is(.pagination-links > :first-child, .pagination-links > :last-child, .tablenav-paging-text) { display: none; }
   html.ra-mobile body.rounded-admin .tablenav.top .tablenav-pages .paging-input { margin: 0; }
-  html.ra-mobile body.rounded-admin .tablenav.top .tablenav-pages .current-page { width: 56px; margin: 0; }
+  html.ra-mobile body.rounded-admin .tablenav.top .tablenav-pages .current-page { width: 52px; margin: 0; }
+  html.ra-mobile body.rounded-admin .ra-list-tools { display: flex; gap: 8px; }
+  html.ra-mobile body.rounded-admin .ra-list-tools .button {
+    min-height: 36px;
+    margin: 0;
+    padding: 0 14px;
+    border-color: #dcdcde;
+    border-radius: 999px;
+    background: #fff;
+    color: #1d2327;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 34px;
+  }
+  html.ra-mobile body.rounded-admin .ra-list-tools .button[aria-expanded="true"],
+  html.ra-mobile body.rounded-admin .ra-list-tools .button[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--ra-accent, #303030);
+    color: var(--ra-accent-text, #fff);
+  }
+  html.ra-mobile body.rounded-admin .ra-list-tools .ra-list-select-all,
+  html.ra-mobile body.rounded-admin.ra-list-selecting .ra-list-tools .ra-list-filter { display: none; }
+  html.ra-mobile body.rounded-admin.ra-list-selecting .ra-list-tools .ra-list-select-all { display: inline-block; }
+  html.ra-mobile body.rounded-admin.ra-list-selecting .tablenav.top .tablenav-pages { display: none; }
 
-  /* Bulk actions: while rows are selected, keep the bottom bulk form above the bar. */
-  html.ra-mobile body.rounded-admin:has(.wp-list-table tbody .check-column input:checked) .tablenav.bottom .bulkactions {
+  /* Filters panel: core hides these controls on phones; Filters reveals them stacked. */
+  html.ra-mobile body.rounded-admin .tablenav.top.ra-filters-open > .actions:not(.bulkactions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    float: none;
+    order: 3;
+    width: 100%;
+    margin: 0;
+    padding: 12px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  }
+  html.ra-mobile body.rounded-admin .tablenav.top.ra-filters-open > .actions:not(.bulkactions) > :is(select:not(.select2-hidden-accessible), .select2-container, input:not([type="hidden"], [type="submit"], .select2-hidden-accessible)) { flex: 1 1 100%; width: 100% !important; max-width: none; min-height: 44px; margin: 0; border-radius: 10px; font-size: 16px; }
+  html.ra-mobile body.rounded-admin .tablenav.top.ra-filters-open > .actions:not(.bulkactions) .select2-selection--single { display: flex; align-items: center; height: 44px; border-color: #8c8f94; border-radius: 10px; }
+  html.ra-mobile body.rounded-admin .tablenav.top.ra-filters-open > .actions:not(.bulkactions) .select2-selection__rendered { font-size: 16px; line-height: 42px; }
+  html.ra-mobile body.rounded-admin .tablenav.top.ra-filters-open > .actions:not(.bulkactions) .select2-selection__arrow { height: 42px; }
+  html.ra-mobile body.rounded-admin .tablenav.top.ra-filters-open > .actions:not(.bulkactions) > :is(.button, input[type="submit"]) {
+    flex: 1 1 100%;
+    min-height: 44px;
+    margin: 4px 0 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--ra-accent, #303030);
+    color: var(--ra-accent-text, #fff);
+    font-weight: 600;
+  }
+
+  /* Bulk actions: while rows are selected (or in selection mode), keep the bottom bulk form above the bar. */
+  html.ra-mobile body.rounded-admin:is(:has(.wp-list-table tbody .check-column input:checked), .ra-list-selecting) .tablenav.bottom .bulkactions {
     position: fixed;
-    inset-inline: 0;
-    bottom: var(--ra-mobile-bar);
+    inset-inline: 12px;
+    bottom: calc(var(--ra-mobile-bar) + 4px);
     z-index: 99990;
     display: flex;
     gap: 8px;
     margin: 0;
-    padding: 10px 12px;
+    padding: 10px;
+    border-radius: 18px;
     background: #fff;
-    box-shadow: 0 -1px 0 rgb(0 0 0 / 10%), 0 -8px 24px rgb(0 0 0 / 8%);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 8px 24px rgb(0 0 0 / 12%);
   }
-  html.ra-mobile body.rounded-admin:has(.wp-list-table tbody .check-column input:checked) .tablenav.bottom .bulkactions select { flex: 1 1 auto; max-width: none; min-height: 44px; margin: 0; }
-  html.ra-mobile body.rounded-admin:has(.wp-list-table tbody .check-column input:checked) .tablenav.bottom .bulkactions .button { flex: 0 0 auto; min-height: 44px; margin: 0; }
-  html.ra-mobile body.rounded-admin:has(.wp-list-table tbody .check-column input:checked) #wpbody-content { padding-bottom: calc(var(--ra-mobile-bar) + 96px); }
+  html.ra-mobile body.rounded-admin:is(:has(.wp-list-table tbody .check-column input:checked), .ra-list-selecting) .tablenav.bottom .bulkactions select { flex: 1 1 auto; max-width: none; min-height: 44px; margin: 0; border-radius: 12px; }
+  html.ra-mobile body.rounded-admin:is(:has(.wp-list-table tbody .check-column input:checked), .ra-list-selecting) .tablenav.bottom .bulkactions .button { flex: 0 0 auto; min-height: 44px; margin: 0; border-radius: 12px; }
+  html.ra-mobile body.rounded-admin:is(:has(.wp-list-table tbody .check-column input:checked), .ra-list-selecting) #wpbody-content { padding-bottom: calc(var(--ra-mobile-bar) + 96px); }
+
+  /* Card lists (post types): one rounded group, one tappable card per item. */
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards {
+    display: block;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+    overflow: hidden;
+  }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards :is(thead, tfoot) { display: none; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody { display: block; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr:not(.inline-edit-row):not(.no-items) {
+    display: flex;
+    position: relative;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 6px 12px 14px;
+    border: 0;
+    background: #fff;
+    box-shadow: inset 0 -1px 0 #f0f0f1;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr:last-child { box-shadow: none; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr:not(.inline-edit-row):active { background: #f6f7f7; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr:is(.no-items, .inline-edit-row) { display: block; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr > td.colspanchange { display: block; width: auto; }
+
+  /* Checkboxes only in selection mode, as round checks. */
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr > .check-column { display: none; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards.ra-selecting > tbody > tr > .check-column {
+    display: block;
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards.ra-selecting > tbody > tr > .check-column input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border: 2px solid #a7aaad;
+    border-radius: 50%;
+  }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards.ra-selecting > tbody > tr > .check-column input[type="checkbox"]:checked { border-color: var(--ra-accent, #303030); background: var(--ra-accent, #303030); }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards.ra-selecting > tbody > tr > .check-column input[type="checkbox"]:checked::before {
+    content: "";
+    width: 6px;
+    height: 11px;
+    margin: 2px 0 0 7px;
+    border: solid var(--ra-accent-text, #fff);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards.ra-selecting > tbody > tr:has(.check-column input:checked) { background: #f6f7f7; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards.ra-selecting .row-title { pointer-events: none; }
+
+  /* Card body: thumbnail, title, meta line, More button. */
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr > .column-primary {
+    display: grid;
+    position: static;
+    flex: 1 1 0;
+    grid-template-areas: "title more" "meta more";
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    padding: 0 !important;
+  }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr.ra-has-thumb > .column-primary {
+    grid-template-areas: "thumb title more" "thumb meta more";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr > .column-primary > :is(.row-actions, .toggle-row) { display: none; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr > .column-primary > strong { grid-area: title; display: block; margin: 0; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr > .column-primary > .locked-info { grid-column: 1 / -1; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .ra-title-extra { display: none; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .row-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: #1d2327;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+  }
+  /* The title link covers the card, so the whole card opens the editor. */
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .row-title::after { content: ""; position: absolute; inset: 0; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .row-title:focus { box-shadow: none; outline: none; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .row-title:focus-visible::after { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--ra-accent, #303030); }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr.ra-has-thumb:not(.is-expanded) .ra-row-thumb { grid-area: thumb; float: none; width: 52px; height: 52px; margin: 0; border-radius: 12px; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards > tbody > tr:not(.is-expanded) .ra-row-meta { grid-area: meta; margin: 3px 0 0; gap: 4px 10px; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .ra-row-sku { color: #8c8f94; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .ra-row-state {
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #f0f0f1;
+    color: #3c434a;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards tr:is(.status-draft, .status-pending) .ra-row-state:first-child { background: #fcf0e3; color: #8a4b00; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards tr.status-future .ra-row-state:first-child { background: #e7f0fa; color: #135e96; }
+
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .ra-row-more {
+    grid-area: more;
+    position: relative;
+    z-index: 1;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #50575e;
+    cursor: pointer;
+  }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .ra-row-more::before { content: "\f11c"; font: 20px/40px dashicons; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .ra-row-more:is(:hover, :active, [aria-expanded="true"]) { background: #f0f0f1; color: #1d2327; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards .ra-row-more:focus-visible { outline: 2px solid var(--ra-accent, #303030); outline-offset: -2px; }
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards.ra-selecting .ra-row-more { visibility: hidden; }
+
+  /* Row action sheet: destructive actions in red. */
+  html.ra-mobile body.rounded-admin .ra-sheet-link.ra-sheet-danger,
+  html.ra-mobile body.rounded-admin .ra-sheet-link.ra-sheet-danger:is(:hover, :active) { color: #b32d2e; }
+  html.ra-mobile body.rounded-admin button.ra-sheet-link { width: 100%; border: 0; background: transparent; font-family: inherit; font-size: 15px; line-height: inherit; text-align: start; cursor: pointer; }
+  html.ra-mobile body.rounded-admin #ra-sheet-row .ra-sheet-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+  /* Bottom: pagination only; bulk actions appear in selection mode (see above). */
+  html.ra-mobile body.rounded-admin .wp-list-table.ra-cards ~ .tablenav.bottom { margin-top: 12px; }
+  html.ra-mobile body.rounded-admin:not(.ra-list-selecting):not(:has(.wp-list-table tbody .check-column input:checked)) .wp-list-table.ra-cards ~ .tablenav.bottom .bulkactions { display: none; }
 }
 
 /* Phase 2: Dashboard summary (phones only). */

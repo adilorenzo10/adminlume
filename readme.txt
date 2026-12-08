@@ -8,13 +8,13 @@ Stable tag: 0.7.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
-A lightweight, opt-in WordPress admin interface and front-end toolbar dock with personal appearance preferences.
+A lightweight WordPress admin interface, login screen, and front-end toolbar dock with personal appearance preferences.
 
 == Description ==
 
-Adminlume by Dilorsoft gives the WordPress admin area a compact sidebar, rounded panels, and personal colors. On the public site, the native toolbar becomes a bottom dock for logged-in users who opt in.
+Adminlume by Dilorsoft gives the WordPress admin area a compact sidebar, rounded panels, and personal colors. On the public site, the native toolbar becomes a bottom dock for logged-in users.
 
-The plugin is disabled by default for each user. It does not change roles, capabilities, menu order, store data, or the experience of anonymous visitors. No particular theme or WooCommerce installation is required.
+Adminlume is on by default for every account; each user can turn it off in their personal preferences. It does not change roles, capabilities, menu order, store data, or the public pages anonymous visitors see. No particular theme or WooCommerce installation is required.
 
 Features include:
 
@@ -22,7 +22,9 @@ Features include:
 * Independently scrolling desktop navigation.
 * A 48px workspace header with breadcrumb, environment badge, grouped notifications, and a keyboard command palette.
 * The same command palette in the front-end dock, including site search.
-* A phone layout for classic admin screens: a bottom navigation bar, a full-screen menu that replaces the top bar, a full-screen command palette, folded admin notices, a sticky save button, list rows with key details, and a Dashboard summary of pending work. WooCommerce's "get the app" banners are hidden by default (a personal preference shows them).
+* A phone layout for classic admin screens: a bottom navigation bar, a full-screen menu that replaces the top bar, a full-screen command palette, folded admin notices, a sticky save button, card lists for posts, pages, products, and other content types (tap a card to edit, a ⋯ button for its actions, filter pills, Filters and Select on demand), and a Dashboard summary of pending work. WooCommerce's "get the app" banners are hidden by default (a personal preference shows them).
+* A redesigned login screen for desktop and phones, with the site icon and name (an administrator can turn it off).
+* An optional private login address that replaces wp-login.php; visitors who are not signed in get a "page not found" error on wp-login.php and wp-admin.
 * Native WordPress navigation, permissions, and responsive controls.
 * Conditional styles for media dialogs and relevant WooCommerce screens.
 * A translucent charcoal front-end dock with separate native site and account actions.
@@ -30,7 +32,7 @@ Features include:
 * Updates delivered through the standard WordPress.org plugin directory.
 * No runtime build step, remote fonts, or tracking.
 
-Preferences are stored in user metadata. Dock visibility uses browser local storage when available. For the front-end command palette, the admin menu labels and URLs shown to a user are cached in a per-user transient for up to a day and deleted on logout. Existing WordPress and third-party toolbar links and resources remain subject to their own behavior and privacy policies.
+Preferences are stored in user metadata; the login settings are stored in the `adminlume_site` option. Dock visibility uses browser local storage when available. For the front-end command palette, the admin menu labels and URLs shown to a user are cached in a per-user transient for up to a day and deleted on logout. Existing WordPress and third-party toolbar links and resources remain subject to their own behavior and privacy policies.
 
 Adminlume does not contact GitHub or another external update service. This directory edition relies on WordPress's own update system and does not override automatic-update preferences. Core WordPress and existing third-party features retain their normal network and privacy behavior.
 
@@ -43,8 +45,8 @@ Adminlume was previously known as Rounded Admin. Legacy preferences are read as 
 1. In the WordPress admin, go to Plugins > Add New Plugin and search for "Adminlume", or upload the adminlume folder to /wp-content/plugins/.
 2. Activate Adminlume from the Plugins screen.
 3. Open Users > Adminlume, or Profile > Adminlume if your account cannot list users.
-4. Select "Enable Adminlume for me" (or the translated label).
-5. Choose your appearance preferences and select "Save preferences".
+4. Adminlume is already enabled for your account. Choose your appearance preferences and select "Save preferences", or clear "Enable Adminlume for me" to return to the default appearance.
+5. Administrators also see Site settings on the same page: the login screen design and an optional custom login address.
 
 WordPress 6.5 or later and PHP 8.1 or later are required. Test on a local or staging site before deployment.
 
@@ -58,7 +60,13 @@ Users of the older GitHub-updater edition (0.3.x) must manually replace it once 
 
 = Does activation change the interface for everyone? =
 
-No. Each user must opt in independently. There is no site-wide appearance setting.
+Yes. Adminlume is on by default for every account that has not saved its preferences. Each user can turn it off for their own account; an explicit choice is kept. The login screen design applies to the whole site, and an administrator can turn it off.
+
+= How does the custom login address work? =
+
+In Site settings, an administrator can choose an address such as example.com/my-login/. The login screen then answers only there: wp-login.php and wp-admin show a "page not found" error to visitors who are not signed in, and the /login, /admin, and /dashboard shortcuts stop redirecting. After signing in, the dashboard stays at wp-admin. Links in WordPress emails, such as password resets, use the new address. The option is not available on multisite networks.
+
+If you lose the address, add `define( 'ADMINLUME_DISABLE_CUSTOM_LOGIN', true );` to wp-config.php, or deactivate Adminlume by renaming its folder; wp-login.php then works again.
 
 = Does Adminlume require WooCommerce or a specific theme? =
 
@@ -70,11 +78,11 @@ No. It searches admin screens, New actions, and toolbar links already present on
 
 = Does the dock appear for visitors or when my toolbar is disabled? =
 
-No. It is only enabled for logged-in, opted-in users whose native toolbar is visible.
+No. It is only enabled for logged-in users who have Adminlume enabled and whose native toolbar is visible.
 
 = What happens when I deactivate or delete the plugin? =
 
-Deactivation restores the native appearance and retains personal preferences. The plugin currently has no uninstall cleanup routine, so deleting the plugin does not automatically remove its stored user metadata.
+Deactivation restores the native appearance and wp-login.php, and retains personal preferences and site settings. The plugin currently has no uninstall cleanup routine, so deleting the plugin does not automatically remove its stored user metadata.
 
 = Is every third-party plugin screen supported? =
 

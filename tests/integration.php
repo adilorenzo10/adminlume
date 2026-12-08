@@ -2,6 +2,7 @@
 /** Run via WP-CLI on an isolated local WordPress installation. */
 
 use Adminlume\Assets;
+use Adminlume\Login;
 use Adminlume\Settings;
 
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI || 'local' !== wp_get_environment_type() ||
@@ -22,6 +23,7 @@ $previous_post = $GLOBALS['post'] ?? null;
 $front_page_option = static fn() => 'posts';
 $previous_method = $_SERVER['REQUEST_METHOD'] ?? null;
 $previous_request = $_REQUEST;
+$previous_site = get_option( Login::OPTION, null );
 $die_handler = static fn() => static function ( $message, $title, $args ): void {
 	throw new RuntimeException( 'Expected blocked settings request.', (int) ( $args['response'] ?? 0 ) );
 };
@@ -75,13 +77,12 @@ try {
 	$_REQUEST = $previous_request;
 	$assets = new Assets( WP_PLUGIN_DIR . '/adminlume/adminlume.php' );
 	set_current_screen( 'dashboard' );
-	$check( ! $settings->preferences()['enabled'], 'new users default to native appearance' );
+	$check( $settings->preferences()['enabled'], 'accounts without saved preferences get Adminlume by default' );
 	update_user_meta( $user_id, Settings::LEGACY_META_KEY, array( 'enabled' => true, 'accent' => '#123456', 'radius' => 12 ) );
 	$check( $settings->preferences()['enabled'] && '#123456' === $settings->preferences()['accent'], 'legacy Rounded Admin preferences survive renaming' );
 	update_user_meta( $user_id, Settings::META_KEY, array( 'enabled' => false ) );
 	$check( ! $settings->preferences()['enabled'], 'explicit Adminlume opt-out overrides legacy opt-in' );
 	$check( get_user_meta( $user_id, Settings::LEGACY_META_KEY, true )['enabled'], 'migration never deletes legacy preferences' );
-	delete_user_meta( $user_id, Settings::META_KEY );
 	delete_user_meta( $user_id, Settings::LEGACY_META_KEY );
 	$check( 'native' === $assets->body_class( 'native' ), 'opt-out does not add skin class' );
 	$assets->enqueue();
@@ -155,6 +156,7 @@ try {
 	$check( substr( (string) md5_file( $mobile_js ), 0, 12 ) === \Adminlume\Assets::version( $mobile_js ) && wp_scripts()->registered['adminlume-mobile']->ver === \Adminlume\Assets::version( $mobile_js ), 'asset versions follow file contents, not timestamps' );
 	$check( '' !== \Adminlume\Assets::palette_strings()['cancel'], 'palette receives a visible Cancel label for touch screens' );
 	$check( '' !== $mobile_strings['site'] && '' !== $mobile_strings['visitSite'] && '' !== $mobile_strings['otherTools'] && '' !== $mobile_strings['account'], 'phone menu panel receives its group labels' );
+	$check( str_contains( $mobile_strings['rowActions'], '%s' ) && '' !== $mobile_strings['select'] && '' !== $mobile_strings['selectAll'] && '' !== $mobile_strings['done'] && '' !== $mobile_strings['filters'], 'phone card lists receive row-action, selection, and filter labels' );
 	$check( wp_style_is( 'rounded-admin', 'enqueued' ), 'opt-in enqueues base stylesheet' );
 	$css_preferences = get_user_meta( $user_id, Settings::META_KEY, true );
 	$css_after = wp_styles()->get_data( 'rounded-admin', 'after' );
@@ -329,8 +331,33 @@ try {
 	wp_set_current_user( 0 );
 	$frontend->enqueue();
 	$check( ! wp_style_is( 'rounded-admin-frontend-toolbar', 'enqueued' ) && array() === $frontend->body_class( array() ), 'guests receive no frontend toolbar assets or class' );
+	delete_option( Login::OPTION );
+	$check( array( 'login_style' => true, 'login_slug' => '' ) === Login::options(), 'login design is on and wp-login.php stays in use by default' );
+	$login = new Login( WP_PLUGIN_DIR . '/adminlume/adminlume.php' );
+	$check( in_array( 'adminlume-login', $login->body_class( array() ), true ) && home_url( '/' ) === $login->header_url(), 'login screen gets the scoped class and links to the site' );
+	$check( 'area-riservata' === Login::normalize_slug( ' Area Riservata/ ' ), 'login address input is normalized to a slug' );
+	$check( 'format' === Login::slug_error( 'admin' ) && 'format' === Login::slug_error( 'wp-admin' ) && 'format' === Login::slug_error( 'ab' ) && 'format' === Login::slug_error( '-abc' ), 'reserved, short, and malformed login addresses are rejected' );
+	$check( '' === Login::slug_error( 'area-riservata-' . wp_rand( 1000, 9999 ) ), 'a free slug is accepted as login address' );
+	$taken = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1 ) );
+	if ( $taken && strlen( $taken[0]->post_name ) >= 3 && ! str_contains( $taken[0]->post_name, '/' ) ) {
+		$check( 'taken' === Login::slug_error( $taken[0]->post_name ), 'an existing page slug cannot become the login address' );
+	}
+	update_option( Login::OPTION, array( 'login_style' => false, 'login_slug' => 'Not Valid!' ) );
+	$check( array( 'login_style' => false, 'login_slug' => '' ) === Login::options(), 'stored settings are validated on read' );
+	update_option( Login::OPTION, array( 'login_style' => true, 'login_slug' => 'area-riservata' ) );
+	$check( 'area-riservata' === Login::slug(), 'a valid stored slug activates the custom login address' );
+	$new_login = Login::url( 'area-riservata' );
+	$check( str_starts_with( $new_login, home_url() ) && str_contains( $new_login, 'area-riservata' ), 'custom login URL lives under the home URL' );
+	$check( $new_login === $login->filter_url( site_url( 'wp-login.php' ) ), 'site_url() for wp-login.php points at the custom address' );
+	$lost = $login->filter_url( site_url( 'wp-login.php?action=lostpassword&redirect_to=' . rawurlencode( admin_url() ) ) );
+	$check( str_starts_with( $lost, $new_login ) && 'lostpassword' === wp_parse_args( (string) wp_parse_url( $lost, PHP_URL_QUERY ) )['action'] && str_contains( $lost, rawurlencode( admin_url() ) ), 'login URLs keep their query arguments, still encoded' );
+	$check( str_starts_with( $login->filter_redirect( 'wp-login.php?checkemail=confirm' ), $new_login ), 'relative redirects to wp-login.php use the custom address' );
+	$check( home_url( '/?next=wp-login.php' ) === $login->filter_redirect( home_url( '/?next=wp-login.php' ) ) && admin_url() === $login->filter_url( admin_url() ), 'other URLs are left unchanged' );
+	delete_option( Login::OPTION );
 	WP_CLI::success( $checks . ' Adminlume integration checks passed.' );
 } finally {
+	if ( null === $previous_site ) delete_option( Login::OPTION );
+	else update_option( Login::OPTION, $previous_site );
 	remove_filter( 'wp_die_handler', $die_handler, PHP_INT_MAX );
 	$_REQUEST = $previous_request;
 	if ( null === $previous_method ) unset( $_SERVER['REQUEST_METHOD'] );

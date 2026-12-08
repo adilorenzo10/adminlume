@@ -5,7 +5,8 @@
 | File | Responsibility |
 | --- | --- |
 | `adminlume.php` | Plugin metadata, text domain loading, and hook registration. |
-| `src/class-settings.php` | Personal preferences, sanitization, settings page, and authenticated POST-only save handler. |
+| `src/class-settings.php` | Personal preferences (on by default for accounts that never saved them), sanitization, settings page, authenticated POST-only save handlers, and the administrator-only Site settings form. |
+| `src/class-login.php` | Site-wide login settings (`adminlume_site`): the login screen stylesheet hooks and the optional custom login address (request routing on `plugins_loaded`, dispatch on `wp_loaded`, `site_url`/`network_site_url`/`wp_redirect` filters, 404 for `wp-login.php` and logged-out `wp-admin`). |
 | `src/class-assets.php` | Conditional admin assets, appearance variables, and luminance-based foreground selection. |
 | `src/class-chrome.php` | Workspace header nodes (site, breadcrumb, environment, command field, notifications, overflow, preferences link), the sidebar site link used on mobile, and the per-user admin menu snapshot for the front-end palette. |
 | `src/class-frontendtoolbar.php` | Native toolbar integration on authenticated public-site requests. |
@@ -16,7 +17,8 @@
 | `assets/css/woocommerce.css` | Relevant classic WooCommerce surfaces. |
 | `assets/js/sidebar.js` | Independent sidebar scrolling, flyout positioning, and moving the collapse control into the workspace header. |
 | `assets/js/topbar.js` | Desktop node regrouping (restored on mobile) and the admin palette index. |
-| `assets/js/mobile.js`, `assets/css/mobile.css` | Phone layout (≤782px, classic screens), scoped to `html.ra-mobile`, which an inline head script (`Assets::mobile_early_script()`) sets before first paint: floating bottom navigation bar, Create and Notifications sheets, a full-screen menu panel built from `#adminmenu` and the toolbar (which is hidden on phones), folded admin notices, sticky save bar, overflow fixes, list-row summaries (read-only copies of key columns), compact list controls, a sticky bulk-action form, and the Dashboard summary (`Assets::mobile_summary()`). Built from native controls and undone on wider viewports. |
+| `assets/js/mobile.js`, `assets/css/mobile.css` | Phone layout (≤782px, classic screens), scoped to `html.ra-mobile`, which an inline head script (`Assets::mobile_early_script()`) sets before first paint: floating bottom navigation bar, Create and Notifications sheets, a full-screen menu panel built from `#adminmenu` and the toolbar (which is hidden on phones), folded admin notices, sticky save bar, overflow fixes, list-row summaries (read-only copies of key columns), card lists on post-type screens (`body.edit-php` tables with `.posts` or `.pages`, except legacy WooCommerce orders: the title link covers the card, post states become pills, a ⋯ button opens the native row actions in a sheet, Filters reveals the filter controls core hides on phones, and Select turns on round checkboxes, Select all, and the floating bulk-action bar), pill status filters, an icon search field, a floating bulk-action form, and the Dashboard summary (`Assets::mobile_summary()`). Built from native controls and undone on wider viewports. |
+| `assets/css/login.css` | Login screen design on native `wp-login.php` markup, scoped to `body.adminlume-login`; full-width form at ≤480px. |
 | `assets/css/frontend-toolbar.css`, `assets/js/frontend-toolbar.js` | Standalone public-site dock; no theme build dependency. |
 | Asset versions | `Assets::version()` derives each CSS/JS `ver` from the file's contents; release ZIPs use fixed timestamps, so `filemtime()` would repeat across releases and keep stale browser caches. |
 | `languages/` | Development-only gettext POT and Italian PO/MO catalogs, excluded from release ZIPs; WordPress.org distributes runtime language packs. |
@@ -29,7 +31,8 @@ Keep public-site assets isolated: do not enqueue the admin layout or sidebar scr
 
 ## Stored data and compatibility
 
-- `adminlume_preferences`: current user metadata containing `enabled`, `accent`, `chrome_background`, and `radius`.
+- `adminlume_preferences`: current user metadata containing `enabled`, `accent`, `chrome_background`, `radius`, and `woocommerce_app_banner`. When neither this key nor the legacy key exists, the user gets Adminlume enabled.
+- `adminlume_site`: site option containing `login_style` (default true) and `login_slug` (default empty, validated on read).
 - `rounded_admin_preferences`: legacy fallback, read only if the current key is absent. Saving writes the current key without deleting legacy data.
 - Browser local storage: dock visibility state when storage is available; controls must still work if storage is blocked.
 - No custom update cache is read by the directory edition. An old `adminlume_release_manifest_v1` transient can expire naturally. No custom cron job is added.
@@ -139,13 +142,14 @@ The Plugin Check plugin must be installed in that isolated test site. Record the
 
 ## Manual regression checklist
 
-- Confirm that new users and opted-out users retain the native interface and receive no skin assets.
+- Confirm that accounts without saved preferences get Adminlume, and that opted-out users retain the native interface and receive no skin assets.
+- Check the login screen at 1280px and 375px (site icon or name only, error message, lost password, reset password, language switcher, Show password). With a custom login address: the login, logout, and lost-password links use it; `wp-login.php` returns 404; logged-out `wp-admin` redirects to `/404/`; `/login` does not redirect; a password-protected post still accepts its password; `ADMINLUME_DISABLE_CUSTOM_LOGIN` restores `wp-login.php`.
 - Verify preference isolation between accounts, invalid input handling, and legacy preference fallback.
 - Test the dashboard, classic editor, block editor, media library and dialogs, and any supported custom plugin screens.
 - With WooCommerce installed, test products, categories, orders including HPOS, and other relevant WooCommerce screens. On a phone-sized WooCommerce page, confirm that the mobile app banner and the `apple-itunes-app` meta tag are absent by default and return when the personal WooCommerce preference is checked.
 - Check expanded/collapsed navigation, sidebar scrolling, flyouts near viewport edges, and the collapse control in the workspace header.
 - Check the workspace header at 1440px, 1180px and 900px, the breadcrumb, environment badge, notifications and overflow menus, and the command palette (results, arrow keys, Enter, Escape, empty state).
-- At 375px, check the bottom bar (Dashboard, Create and Notifications sheets, full-screen Search, and the Menu panel: current section open, sections expand in place, counts, site links, other plugins' toolbar items, account links and Log Out, Escape and focus return; the native top bar is hidden), folded notices (show/hide; success messages stay visible), the sticky save bar on Settings and WooCommerce settings, and that no screen scrolls sideways. On Products, Orders and Posts, check the row summaries (hidden again in expanded rows), the one-line search and pagination, and the bulk-action form after selecting a row; on the Dashboard, check the summary links. Widen past 782px and confirm everything returns to the desktop layout.
+- At 375px, check the bottom bar (Dashboard, Create and Notifications sheets, full-screen Search, and the Menu panel: current section open, sections expand in place, counts, site links, other plugins' toolbar items, account links and Log Out, Escape and focus return; the native top bar is hidden), folded notices (show/hide; success messages stay visible), the sticky save bar on Settings and WooCommerce settings, and that no screen scrolls sideways. On Products, Posts and Pages, check the cards (thumbnail, two-line title, price, stock and SKU or date, state pills such as Draft), that tapping a card opens the editor, the ⋯ sheet (Edit, Quick Edit, View, Trash last and in red; Escape and focus return), Quick Edit saving a row (the new row becomes a card), Filters, Select (tapping cards toggles them, Select all, Done clears the selection, bulk actions apply), the status pills, and the search field; on Orders, check the row summaries; on the Dashboard, check the summary links. Widen past 782px and confirm everything returns to the desktop layout.
 - Check keyboard focus, `Cmd+K` / `Ctrl+K`, Escape, toolbar menus, hide/reopen focus restoration, touch input, and reduced motion.
 - Check desktop, tablet, narrow mobile, RTL, light/dark personal backgrounds, and blocked JavaScript or browser storage.
 - Verify front-end dock placement, guest pages, a hidden native toolbar, theme switching, and absence of admin assets on public pages.
