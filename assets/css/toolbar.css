@@ -257,10 +257,17 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     min-width: 0;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-adminlume-breadcrumb > .ab-item {
+  /* The breadcrumb text starts on the same line as the page title (.wrap's left
+     edge): the item begins at the sidebar edge, so its start padding equals the
+     content inset (#wpcontent padding plus .wrap margin) at each breakpoint. */
+  body.rounded-admin:not(.block-editor-page) {
+    --ra-crumb-inset: 6px;
+  }
+
+  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-breadcrumb > .ab-item {
     display: flex;
     min-width: 0;
-    padding-inline: 4px;
+    padding-inline: var(--ra-crumb-inset) 4px;
   }
 
   body.rounded-admin #wpadminbar .ra-crumbs {
@@ -559,5 +566,23 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
   /* Context links stay reachable from the palette's Site group. */
   body.rounded-admin.ra-topbar-ready:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li:is(#wp-admin-bar-view, #wp-admin-bar-preview, #wp-admin-bar-archive, #wp-admin-bar-edit) {
     display: none;
+  }
+}
+
+@media (min-width: 961px) {
+  body.rounded-admin:not(.block-editor-page) { --ra-crumb-inset: 22px; }
+}
+
+@media (min-width: 1100px) {
+  body.rounded-admin:not(.block-editor-page) { --ra-crumb-inset: 28px; }
+}
+
+/* Folded sidebar: menu items sit 8px from the edge, so the collapse button moves
+   4px back from the bar padding to share their column; the node stays 4px short
+   of the content edge, keeping the breadcrumb aligned with the page title. */
+@media (min-width: 961px) {
+  body.rounded-admin.folded:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-site {
+    width: 40px;
+    margin-inline-start: -4px;
   }
 }
