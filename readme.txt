@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -101,6 +101,11 @@ The software license grants no separate trademark license. Independent forks mus
 
 == Changelog ==
 
+= 0.7.1 =
+
+* Version CSS and JavaScript by their contents, so browsers load the new files after an update instead of keeping cached ones from the previous release.
+* Fit the phone bottom bar labels, so longer labels such as "Notifications" are no longer truncated.
+
 = 0.7.0 =
 
 * Replace the phone menu with a full-screen panel built from the native admin menu: sections expand in place with the current one open, counts stay visible, and site links, toolbar items from other plugins, and account links follow.
@@ -192,6 +197,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.7.1 =
+
+Makes browsers load the updated styles and scripts after an update, so the new phone layout appears without clearing the cache.
 
 = 0.7.0 =
 
