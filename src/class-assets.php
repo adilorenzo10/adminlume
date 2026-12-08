@@ -105,7 +105,7 @@ final class Assets {
 				'rounded-admin-sidebar',
 				plugins_url( 'assets/js/sidebar.js', $this->plugin_file ),
 				array(),
-				(string) filemtime( dirname( $this->plugin_file ) . '/assets/js/sidebar.js' ),
+				self::version( dirname( $this->plugin_file ) . '/assets/js/sidebar.js' ),
 				true
 			);
 			self::register_palette( $this->plugin_file );
@@ -113,7 +113,7 @@ final class Assets {
 				'rounded-admin-topbar',
 				plugins_url( 'assets/js/topbar.js', $this->plugin_file ),
 				array( 'adminlume-palette' ),
-				(string) filemtime( dirname( $this->plugin_file ) . '/assets/js/topbar.js' ),
+				self::version( dirname( $this->plugin_file ) . '/assets/js/topbar.js' ),
 				true
 			);
 			wp_enqueue_style( 'adminlume-palette' );
@@ -121,11 +121,11 @@ final class Assets {
 				'adminlume-mobile',
 				plugins_url( 'assets/js/mobile.js', $this->plugin_file ),
 				array( 'rounded-admin-topbar' ),
-				(string) filemtime( dirname( $this->plugin_file ) . '/assets/js/mobile.js' ),
+				self::version( dirname( $this->plugin_file ) . '/assets/js/mobile.js' ),
 				true
 			);
 			// Apply the phone layout scope before first paint (mobile.js runs in the footer).
-			wp_register_script( 'adminlume-mobile-early', false, array(), (string) filemtime( dirname( $this->plugin_file ) . '/assets/js/mobile.js' ), false );
+			wp_register_script( 'adminlume-mobile-early', false, array(), self::version( dirname( $this->plugin_file ) . '/assets/js/mobile.js' ), false );
 			wp_enqueue_script( 'adminlume-mobile-early' );
 			wp_add_inline_script( 'adminlume-mobile-early', self::mobile_early_script() );
 			$mobile = self::mobile_strings();
@@ -172,8 +172,8 @@ final class Assets {
 	 */
 	public static function register_palette( string $plugin_file ): void {
 		$base = dirname( $plugin_file ) . '/assets/';
-		wp_register_script( 'adminlume-palette', plugins_url( 'assets/js/palette.js', $plugin_file ), array(), (string) filemtime( $base . 'js/palette.js' ), true );
-		wp_register_style( 'adminlume-palette', plugins_url( 'assets/css/palette.css', $plugin_file ), array(), (string) filemtime( $base . 'css/palette.css' ) );
+		wp_register_script( 'adminlume-palette', plugins_url( 'assets/js/palette.js', $plugin_file ), array(), self::version( $base . 'js/palette.js' ), true );
+		wp_register_style( 'adminlume-palette', plugins_url( 'assets/css/palette.css', $plugin_file ), array(), self::version( $base . 'css/palette.css' ) );
 	}
 
 	/**
@@ -201,6 +201,23 @@ final class Assets {
 			'open'        => __( 'to open', 'adminlume' ),
 			'close'       => __( 'to close', 'adminlume' ),
 		);
+	}
+
+	/**
+	 * Cache-busting version for a bundled asset, derived from its contents.
+	 * Release ZIPs use fixed file timestamps, so filemtime() would give every
+	 * release the same value and browsers would keep stale files after updates.
+	 *
+	 * @param string $path Absolute path to the asset.
+	 * @return string Short content hash.
+	 */
+	public static function version( string $path ): string {
+		static $versions = array();
+		if ( ! isset( $versions[ $path ] ) ) {
+			$hash              = is_readable( $path ) ? md5_file( $path ) : false;
+			$versions[ $path ] = $hash ? substr( $hash, 0, 12 ) : '0';
+		}
+		return $versions[ $path ];
 	}
 
 	/**
@@ -346,7 +363,7 @@ final class Assets {
 	 */
 	private function style( string $handle, string $file, array $dependencies = array() ): void {
 		$path = dirname( $this->plugin_file ) . '/assets/css/' . $file;
-		wp_enqueue_style( $handle, plugins_url( 'assets/css/' . $file, $this->plugin_file ), $dependencies, (string) filemtime( $path ) );
+		wp_enqueue_style( $handle, plugins_url( 'assets/css/' . $file, $this->plugin_file ), $dependencies, self::version( $path ) );
 	}
 
 	/**

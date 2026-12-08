@@ -18,6 +18,7 @@
 | `assets/js/topbar.js` | Desktop node regrouping (restored on mobile) and the admin palette index. |
 | `assets/js/mobile.js`, `assets/css/mobile.css` | Phone layout (≤782px, classic screens), scoped to `html.ra-mobile`, which an inline head script (`Assets::mobile_early_script()`) sets before first paint: floating bottom navigation bar, Create and Notifications sheets, a full-screen menu panel built from `#adminmenu` and the toolbar (which is hidden on phones), folded admin notices, sticky save bar, overflow fixes, list-row summaries (read-only copies of key columns), compact list controls, a sticky bulk-action form, and the Dashboard summary (`Assets::mobile_summary()`). Built from native controls and undone on wider viewports. |
 | `assets/css/frontend-toolbar.css`, `assets/js/frontend-toolbar.js` | Standalone public-site dock; no theme build dependency. |
+| Asset versions | `Assets::version()` derives each CSS/JS `ver` from the file's contents; release ZIPs use fixed timestamps, so `filemtime()` would repeat across releases and keep stale browser caches. |
 | `languages/` | Development-only gettext POT and Italian PO/MO catalogs, excluded from release ZIPs; WordPress.org distributes runtime language packs. |
 
 The plugin has no compilation step. PHP uses WordPress hooks and user metadata; JavaScript uses browser APIs without a framework. Network admin and user admin are excluded from the admin skin.

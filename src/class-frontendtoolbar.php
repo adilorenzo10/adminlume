@@ -59,10 +59,10 @@ final class FrontendToolbar {
 		}
 		remove_action( 'wp_head', '_admin_bar_bump_cb' );
 		$base = dirname( $this->plugin_file ) . '/assets/';
-		wp_enqueue_style( 'rounded-admin-frontend-toolbar', plugins_url( 'assets/css/frontend-toolbar.css', $this->plugin_file ), array( 'admin-bar', 'dashicons' ), (string) filemtime( $base . 'css/frontend-toolbar.css' ) );
+		wp_enqueue_style( 'rounded-admin-frontend-toolbar', plugins_url( 'assets/css/frontend-toolbar.css', $this->plugin_file ), array( 'admin-bar', 'dashicons' ), Assets::version( $base . 'css/frontend-toolbar.css' ) );
 		Assets::register_palette( $this->plugin_file );
 		wp_enqueue_style( 'adminlume-palette' );
-		wp_enqueue_script( 'rounded-admin-frontend-toolbar', plugins_url( 'assets/js/frontend-toolbar.js', $this->plugin_file ), array( 'admin-bar', 'adminlume-palette' ), (string) filemtime( $base . 'js/frontend-toolbar.js' ), true );
+		wp_enqueue_script( 'rounded-admin-frontend-toolbar', plugins_url( 'assets/js/frontend-toolbar.js', $this->plugin_file ), array( 'admin-bar', 'adminlume-palette' ), Assets::version( $base . 'js/frontend-toolbar.js' ), true );
 		$menu = get_transient( Chrome::menu_cache_key( get_current_user_id() ) );
 		wp_localize_script(
 			'rounded-admin-frontend-toolbar',
