@@ -7,4 +7,12 @@
   <arg value="sp"/>
   <config name="minimum_supported_wp_version" value="6.5"/>
   <rule ref="WordPress"/>
+  <!-- WooCommerce registers this capability; it is checked only when WooCommerce is active. -->
+  <rule ref="WordPress.WP.Capabilities">
+    <properties>
+      <property name="custom_capabilities" type="array">
+        <element value="edit_shop_orders"/>
+      </property>
+    </properties>
+  </rule>
 </ruleset>

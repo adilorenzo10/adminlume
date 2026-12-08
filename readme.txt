@@ -22,7 +22,7 @@ Features include:
 * Independently scrolling desktop navigation.
 * A 48px workspace header with breadcrumb, environment badge, grouped notifications, and a keyboard command palette.
 * The same command palette in the front-end dock, including site search.
-* A phone layout for classic admin screens: a bottom navigation bar, a full-screen command palette, folded admin notices, and a sticky save button.
+* A phone layout for classic admin screens: a bottom navigation bar, a full-screen command palette, folded admin notices, a sticky save button, list rows with key details, and a Dashboard summary of pending work.
 * Native WordPress navigation, permissions, and responsive controls.
 * Conditional styles for media dialogs and relevant WooCommerce screens.
 * A translucent charcoal front-end dock with separate native site and account actions.

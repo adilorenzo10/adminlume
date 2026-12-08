@@ -301,6 +301,149 @@
   body.ra-mobile-ready #wpbody-content :is(.select2-container, select.select2-hidden-accessible) { min-width: 0 !important; max-width: 100%; }
 }
 
+/* Phase 2: list tables, list controls and bulk actions. */
+.ra-row-meta,
+.ra-row-thumb { display: none; }
+
+@media (max-width: 782px) {
+  /* Row summaries copied under each title (mobile.js). */
+  body.ra-mobile-ready .wp-list-table tr:not(.is-expanded) .ra-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 4px 0 2px;
+    color: #50575e;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  body.ra-mobile-ready .ra-row-chip { min-width: 0; overflow-wrap: anywhere; }
+  body.ra-mobile-ready .ra-row-chip :is(mark, .order-status) { margin: 0; }
+  body.ra-mobile-ready :is(.ra-row-price, .ra-row-order_total) { color: #1d2327; font-weight: 600; }
+  body.ra-mobile-ready .ra-row-price del { color: #8c8f94; font-weight: 400; }
+  body.ra-mobile-ready .ra-row-price ins { text-decoration: none; }
+  body.ra-mobile-ready .ra-row-is_in_stock mark { background: transparent; font-weight: 500; }
+
+  body.ra-mobile-ready .wp-list-table tr.ra-has-thumb:not(.is-expanded) > .column-primary { min-height: 56px; }
+  body.ra-mobile-ready .wp-list-table tr.ra-has-thumb:not(.is-expanded) .ra-row-thumb {
+    display: block;
+    float: inline-start;
+    width: 48px;
+    height: 48px;
+    margin: 2px 12px 4px 0;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f0f0f1;
+  }
+  body.ra-mobile-ready .ra-row-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  body.ra-mobile-ready .wp-list-table tr.ra-has-thumb:not(.is-expanded) .row-actions { clear: both; }
+
+  /* WooCommerce order status: its own line, so the whole label fits beside the row toggle. */
+  body.ra-mobile-ready :is(.wc-orders-list-table, .wp-list-table).wp-list-table tr:not(.is-expanded) .column-order_number .small-screen-only.order_status { display: block; width: auto; max-width: 100%; margin: 4px 0 0; text-align: start; }
+  body.ra-mobile-ready .wp-list-table .column-primary .order_status.small-screen-only mark { max-width: 100%; line-height: 26px; }
+  body.ra-mobile-ready .wp-list-table .column-primary .order_status.small-screen-only mark > span { margin: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  /* Status filters: one scrollable row instead of several centred lines. */
+  body.ra-mobile-ready .wrap ul.subsubsub {
+    display: flex;
+    float: none;
+    gap: 0 2px;
+    max-width: 100%;
+    margin: 8px 0;
+    overflow-x: auto;
+    text-align: start;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  body.ra-mobile-ready .wrap ul.subsubsub > li { flex: 0 0 auto; }
+
+  /* Search: field and button on one line. */
+  body.ra-mobile-ready .wrap p.search-box {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    position: static;
+    float: none;
+    width: 100%;
+    height: auto;
+    margin: 8px 0 12px;
+  }
+  /* Core gives the field a full-width rule; let it share the line instead. */
+  body.ra-mobile-ready .wrap p.search-box input[type="search"] { flex: 1 1 auto; width: auto !important; min-width: 0; margin: 0; }
+  body.ra-mobile-ready .wrap p.search-box .button { flex: 0 0 auto; margin: 0; }
+
+  /* Top pagination: one compact row; the full control stays at the bottom. */
+  body.ra-mobile-ready .tablenav.top { height: auto; margin: 0 0 8px; padding: 0; }
+  body.ra-mobile-ready .tablenav.top .tablenav-pages { display: flex; align-items: center; justify-content: space-between; float: none; width: 100%; margin: 0; }
+  body.ra-mobile-ready .tablenav.top .tablenav-pages .displaying-num { display: inline; margin: 0; }
+  body.ra-mobile-ready .tablenav.top .tablenav-pages .pagination-links { display: flex; align-items: center; gap: 4px; margin: 0; }
+  body.ra-mobile-ready .tablenav.top .tablenav-pages :is(.pagination-links > :first-child, .pagination-links > :last-child, .tablenav-paging-text) { display: none; }
+  body.ra-mobile-ready .tablenav.top .tablenav-pages .paging-input { margin: 0; }
+  body.ra-mobile-ready .tablenav.top .tablenav-pages .current-page { width: 56px; margin: 0; }
+
+  /* Bulk actions: while rows are selected, keep the bottom bulk form above the bar. */
+  body.ra-mobile-ready:has(.wp-list-table tbody .check-column input:checked) .tablenav.bottom .bulkactions {
+    position: fixed;
+    inset-inline: 0;
+    bottom: var(--ra-mobile-bar);
+    z-index: 99990;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    background: #fff;
+    box-shadow: 0 -1px 0 rgb(0 0 0 / 10%), 0 -8px 24px rgb(0 0 0 / 8%);
+  }
+  body.ra-mobile-ready:has(.wp-list-table tbody .check-column input:checked) .tablenav.bottom .bulkactions select { flex: 1 1 auto; max-width: none; min-height: 44px; margin: 0; }
+  body.ra-mobile-ready:has(.wp-list-table tbody .check-column input:checked) .tablenav.bottom .bulkactions .button { flex: 0 0 auto; min-height: 44px; margin: 0; }
+  body.ra-mobile-ready:has(.wp-list-table tbody .check-column input:checked) #wpbody-content { padding-bottom: calc(var(--ra-mobile-bar) + 96px); }
+}
+
+/* Phase 2: Dashboard summary (phones only). */
+.ra-summary { display: none; }
+
+@media (max-width: 782px) {
+  body.ra-mobile-ready .ra-summary { display: block; margin: 12px 0 16px; }
+  body.ra-mobile-ready .ra-summary-title {
+    margin: 0 0 8px;
+    padding: 0;
+    color: #50575e;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  body.ra-mobile-ready .ra-summary-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  body.ra-mobile-ready .ra-summary-list > li { margin: 0; }
+  body.ra-mobile-ready .ra-summary-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 100%;
+    min-height: 76px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    border: 1px solid var(--ra-border, #dedede);
+    border-radius: var(--ra-radius, 16px);
+    background: #fff;
+    box-shadow: var(--ra-shadow, none);
+    color: #1d2327;
+    text-decoration: none;
+  }
+  body.ra-mobile-ready .ra-summary-link:focus { box-shadow: none; outline: none; }
+  body.ra-mobile-ready .ra-summary-link:focus-visible { outline: 2px solid var(--ra-accent, #303030); outline-offset: 2px; }
+  body.ra-mobile-ready .ra-summary-link:active { background: #f6f7f7; }
+  body.ra-mobile-ready .ra-summary-count { font-size: 24px; font-weight: 650; line-height: 30px; }
+  body.ra-mobile-ready .ra-summary-label { color: #50575e; font-size: 13px; line-height: 18px; }
+}
+
 @media (max-width: 782px) and (prefers-reduced-motion: no-preference) {
   body.ra-mobile-ready .ra-sheet:not([hidden]) .ra-sheet-panel { animation: ra-sheet-in 180ms ease-out; }
   body.ra-mobile-ready .ra-sheet:not([hidden]) .ra-sheet-backdrop { animation: ra-sheet-fade 180ms ease-out; }

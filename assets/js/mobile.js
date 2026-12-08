@@ -240,10 +240,95 @@
       disclosure = null;
     };
 
+    /*
+     * List tables: on phones WordPress shows only the primary column until a row
+     * is expanded. Copy a few key columns (read-only) under each title so price,
+     * stock, total or date are visible at a glance. Copies are hidden on wider
+     * viewports and in expanded rows, where the real cells are shown.
+     */
+    const rowColumns = [
+      { name: 'thumb', thumb: true },
+      { name: 'price', clone: true },
+      { name: 'is_in_stock', clone: true },
+      { name: 'sku' },
+      { name: 'order_total', clone: true },
+      { name: 'date' },
+      { name: 'role' }
+    ];
+    let rowsSummarized = false;
+    const summarizeRows = () => {
+      if (rowsSummarized) return;
+      rowsSummarized = true;
+      for (const row of document.querySelectorAll('.wp-list-table > tbody > tr:not(.inline-edit-row):not(.no-items)')) {
+        const primary = row.querySelector(':scope > .column-primary');
+        if (!primary || primary.querySelector('.ra-row-meta')) continue;
+        const meta = element('div', { class: 'ra-row-meta' });
+        for (const column of rowColumns) {
+          const cell = row.querySelector(`:scope > td.column-${column.name}:not(.hidden)`);
+          if (!cell) continue;
+          // Products show price and stock; their publish date adds little.
+          if (column.name === 'date' && row.querySelector(':scope > td.column-price')) continue;
+          if (column.thumb) {
+            const image = cell.querySelector('img');
+            if (image) {
+              const thumb = element('span', { class: 'ra-row-thumb', 'aria-hidden': 'true' });
+              const copy = image.cloneNode(false);
+              copy.removeAttribute('srcset');
+              copy.removeAttribute('sizes');
+              copy.alt = '';
+              thumb.append(copy);
+              primary.prepend(thumb);
+              row.classList.add('ra-has-thumb');
+            }
+            continue;
+          }
+          const chip = element('span', { class: `ra-row-chip ra-row-${column.name}` });
+          if (column.clone) {
+            const copy = cell.cloneNode(true);
+            copy.querySelectorAll('.screen-reader-text, .row-actions, button, input, script').forEach(node => node.remove());
+            copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+            chip.append(...copy.childNodes);
+          } else {
+            // Hidden cells have no layout, so innerText would drop line breaks.
+            const copy = cell.cloneNode(true);
+            copy.querySelectorAll('.screen-reader-text, .row-actions, button').forEach(node => node.remove());
+            copy.querySelectorAll('br').forEach(node => node.replaceWith(' · '));
+            chip.textContent = copy.textContent.replace(/\s+/g, ' ').trim();
+          }
+          if (chip.textContent.trim() && chip.textContent.trim() !== '–') meta.append(chip);
+        }
+        if (!meta.childElementCount) continue;
+        const anchor = primary.querySelector(':scope > .row-actions, :scope > .toggle-row');
+        primary.insertBefore(meta, anchor);
+      }
+    };
+
+    /* Dashboard: a short list of pending work above the widgets (phones only, via CSS). */
+    const summary = Array.isArray(strings.summary) ? strings.summary : [];
+    const dashboardTitle = body.classList.contains('index-php') ? document.querySelector('#wpbody-content > .wrap > h1') : null;
+    if (summary.length && dashboardTitle) {
+      const section = element('section', { class: 'ra-summary', 'aria-labelledby': 'ra-summary-title' });
+      section.append(element('h2', { id: 'ra-summary-title', class: 'ra-summary-title' }, strings.summaryTitle || ''));
+      const items = element('ul', { class: 'ra-summary-list' });
+      for (const entry of summary) {
+        if (!entry || typeof entry.url !== 'string' || !/^https?:/i.test(entry.url)) continue;
+        const li = element('li');
+        const link = element('a', { href: entry.url, class: 'ra-summary-link' });
+        link.append(element('span', { class: 'ra-summary-count' }, String(Number(entry.count) || 0)), element('span', { class: 'ra-summary-label' }, String(entry.label || '')));
+        li.append(link);
+        items.append(li);
+      }
+      if (items.childElementCount) {
+        section.append(items);
+        dashboardTitle.after(section);
+      }
+    }
+
     const sync = () => {
       body.classList.toggle('ra-mobile-ready', phone.matches);
       if (phone.matches) {
         fold();
+        summarizeRows();
       } else {
         unfold();
         openSheet?.close(false);

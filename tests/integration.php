@@ -140,6 +140,8 @@ try {
 	$check( wp_style_is( 'adminlume-palette', 'enqueued' ), 'admin palette stylesheet is enqueued' );
 	$check( wp_script_is( 'adminlume-mobile', 'enqueued' ) && array( 'rounded-admin-topbar' ) === wp_scripts()->registered['adminlume-mobile']->deps && wp_style_is( 'adminlume-mobile', 'enqueued' ), 'phone layout script and stylesheet load with the workspace toolbar' );
 	$mobile_strings = \Adminlume\Assets::mobile_strings();
+	$summary = \Adminlume\Assets::mobile_summary();
+	$check( array() === array_filter( $summary, static fn( $entry ) => $entry['count'] < 1 || ! str_starts_with( $entry['url'], admin_url() ) || '' === $entry['label'] ), 'phone Dashboard summary lists only non-zero counts with admin links' );
 	$check( admin_url() === $mobile_strings['dashboardUrl'] && str_contains( $mobile_strings['notices'], '%d' ) && '' !== $mobile_strings['noticesOne'], 'phone layout receives a local Dashboard URL and notice labels' );
 	$check( wp_style_is( 'rounded-admin', 'enqueued' ), 'opt-in enqueues base stylesheet' );
 	$css_preferences = get_user_meta( $user_id, Settings::META_KEY, true );

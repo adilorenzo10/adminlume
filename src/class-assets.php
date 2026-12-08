@@ -80,7 +80,12 @@ final class Assets {
 				(string) filemtime( dirname( $this->plugin_file ) . '/assets/js/mobile.js' ),
 				true
 			);
-			wp_localize_script( 'adminlume-mobile', 'roundedAdminMobile', self::mobile_strings() );
+			$mobile = self::mobile_strings();
+			if ( 'dashboard' === $screen->id ) {
+				$mobile['summary']      = self::mobile_summary();
+				$mobile['summaryTitle'] = __( 'Needs attention', 'adminlume' );
+			}
+			wp_localize_script( 'adminlume-mobile', 'roundedAdminMobile', $mobile );
 			wp_localize_script(
 				'rounded-admin-topbar',
 				'roundedAdminTopbar',
@@ -171,6 +176,42 @@ final class Assets {
 			'showNotices'     => _x( 'Show', 'admin notices', 'adminlume' ),
 			'hideNotices'     => _x( 'Hide', 'admin notices', 'adminlume' ),
 		);
+	}
+
+	/**
+	 * Pending work shown at the top of the phone Dashboard, limited to what the
+	 * current user may act on. Only non-zero counts are returned.
+	 *
+	 * @return array<int, array{label: string, count: int, url: string}> Summary entries.
+	 */
+	public static function mobile_summary(): array {
+		$entries = array();
+		$add     = static function ( int $count, string $label, string $url ) use ( &$entries ): void {
+			if ( 0 < $count ) {
+				$entries[] = array(
+					'label' => $label,
+					'count' => $count,
+					'url'   => $url,
+				);
+			}
+		};
+
+		if ( class_exists( '\\Automattic\\WooCommerce\\Utilities\\OrderUtil' ) && function_exists( 'wc_orders_count' ) && current_user_can( 'edit_shop_orders' ) ) {
+			$orders = \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()
+				? admin_url( 'admin.php?page=wc-orders&status=wc-processing' )
+				: admin_url( 'edit.php?post_status=wc-processing&post_type=shop_order' );
+			$add( (int) wc_orders_count( 'processing' ), __( 'Orders to fulfil', 'adminlume' ), $orders );
+		}
+		if ( current_user_can( 'moderate_comments' ) ) {
+			$add( (int) wp_count_comments()->moderated, __( 'Comments awaiting moderation', 'adminlume' ), admin_url( 'edit-comments.php?comment_status=moderated' ) );
+		}
+		if ( current_user_can( 'edit_posts' ) ) {
+			$add( (int) ( wp_count_posts( 'post' )->draft ?? 0 ), __( 'Draft posts', 'adminlume' ), admin_url( 'edit.php?post_status=draft&post_type=post' ) );
+		}
+		if ( current_user_can( 'update_core' ) || current_user_can( 'update_plugins' ) || current_user_can( 'update_themes' ) ) {
+			$add( (int) ( wp_get_update_data()['counts']['total'] ?? 0 ), __( 'Updates available', 'adminlume' ), admin_url( 'update-core.php' ) );
+		}
+		return $entries;
 	}
 
 	/**

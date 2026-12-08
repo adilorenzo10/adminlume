@@ -28,13 +28,13 @@ Native WordPress/plugin menu labels, user-entered site names, storage keys, sele
 Use WP-CLI's `i18n` commands (or a gettext-compatible editor such as Poedit). From the plugin repository root, with WP-CLI and its i18n command available:
 
 ```bash
-wp i18n make-pot . languages/adminlume.pot --slug=adminlume --domain=adminlume --include=adminlume.php,src --skip-js --package-name=Adminlume --headers='{"Report-Msgid-Bugs-To":"https://github.com/adilorenzo10/adminlume/issues"}'
+wp i18n make-pot . languages/adminlume.pot --slug=adminlume --domain=adminlume --include=adminlume.php,src --exclude=dist,build,tests,node_modules --skip-js --package-name=Adminlume --headers='{"Report-Msgid-Bugs-To":"https://github.com/adilorenzo10/adminlume/issues"}'
 wp i18n update-po languages/adminlume.pot languages/adminlume-it_IT.po
 # Review and translate new or fuzzy entries before compiling.
 wp i18n make-mo languages
 ```
 
-`--skip-js` is intentional for the current server-localized scripts, not permission to leave new client-only strings untranslated. These extraction/compilation commands do not need a running WordPress installation. In Docker, mount the checkout into the CLI container and run against that path; the output mount must be writable. Do not accidentally regenerate catalogs in a different installed copy of the plugin.
+`--exclude` keeps the ignored `dist/` SVN working copy (which contains older `src/` snapshots) out of the template. `--skip-js` is intentional for the current server-localized scripts, not permission to leave new client-only strings untranslated. These extraction/compilation commands do not need a running WordPress installation. In Docker, mount the checkout into the CLI container and run against that path; the output mount must be writable. Do not accidentally regenerate catalogs in a different installed copy of the plugin.
 
 Commit the POT, PO, and regenerated MO together with source changes. Never edit the binary MO by hand. Keep the Italian catalog complete and non-fuzzy; validate placeholders and contexts. For additional locales, use the standard `adminlume-LOCALE.po`/`.mo` names and appropriate language/plural headers.
 
