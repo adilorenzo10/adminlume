@@ -2,7 +2,7 @@
 
 ## Current status: published on WordPress.org
 
-Adminlume is published in the WordPress.org Plugin Directory under the `adminlume` slug. The `dilorsoft` account committed SVN revision 3809784 on 2026-11-18, which created `/tags/0.4.2` from `/trunk` and added the listing icons to top-level `/assets`. Version 0.5.0 followed in SVN revision 3829337 on 2026-11-27 (`/tags/0.5.0`, Git tag `v0.5.0` on `6784854`); its runtime files match the GitHub Release ZIP, SHA-256 `b34d755fde04722c15d245326dced086389f70b3fce0493206ebf70962cd946e`. 0.5.0 is the current stable tag.
+Adminlume is published in the WordPress.org Plugin Directory under the `adminlume` slug. The `dilorsoft` account committed SVN revision 3809784 on 2026-11-18, which created `/tags/0.4.2` from `/trunk` and added the listing icons to top-level `/assets`. Version 0.5.0 followed in SVN revision 3829337 on 2026-11-27 (`/tags/0.5.0`, Git tag `v0.5.0` on `6784854`); its runtime files match the GitHub Release ZIP, SHA-256 `b34d755fde04722c15d245326dced086389f70b3fce0493206ebf70962cd946e`. Version 0.5.1 followed in SVN revision 3829428 on 2026-11-27 (`/tags/0.5.1`, Git tag `v0.5.1` on `5652953`); its runtime files match the GitHub Release ZIP, SHA-256 `692674f2f52641f30558f96d48e5f1947c0475a1e31901126c71b6794147a970`. 0.5.1 is the current stable tag.
 
 - Public listing: `https://wordpress.org/plugins/adminlume/`
 - SVN repository: `https://plugins.svn.wordpress.org/adminlume`
@@ -27,6 +27,7 @@ dist/wordpress-org/svn/
   trunk/...                 # All other packaged runtime files and notices
   tags/0.4.2/...            # Immutable runtime snapshot of 0.4.2
   tags/0.5.0/...            # Immutable runtime snapshot of 0.5.0
+  tags/0.5.1/...            # Immutable runtime snapshot of 0.5.1
   assets/icon.svg
   assets/icon-128x128.png
   assets/icon-256x256.png
@@ -38,7 +39,7 @@ Listing icons belong in the top-level SVN `assets/` directory. Runtime icons und
 
 1. Prepare, verify, commit, and tag the release in Git as described in [the release guide](releases.md).
 2. Run `svn update` in `dist/wordpress-org/svn/`.
-3. Replace the contents of `trunk/` with the verified installable ZIP, removing only the archive's outer `adminlume/` prefix. Schedule new files with `svn add` and removed files with `svn delete`; do not leave files in `trunk/` that the ZIP no longer contains.
+3. Replace the contents of `trunk/` with the verified installable ZIP, removing only the archive's outer `adminlume/` prefix. Schedule new files with `svn add` and removed files with `svn delete`; do not leave files in `trunk/` that the ZIP no longer contains. The ZIP is reproducible and uses fixed file timestamps, so copy by content (for example `rsync --checksum`) and `touch` the copied files: otherwise rsync and SVN can treat a same-size changed file, such as the plugin header after a version bump, as unchanged. Before committing, `diff -r` the extracted ZIP against `trunk/` and the new tag.
 4. Create the release tag from the working copy with `svn copy trunk tags/X.Y.Z`. The `Stable tag` in `trunk/readme.txt` must name an existing `tags/X.Y.Z` directory.
 5. Review `svn status`, `svn diff --summarize`, and `svn diff`, then commit in a separate, explicitly authorized step.
 6. Verify the public listing version, the download ZIP, and update delivery on a staging site still running the previous version.
