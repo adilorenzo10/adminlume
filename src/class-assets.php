@@ -196,6 +196,7 @@ final class Assets {
 			'tools'       => __( 'Notifications and tools', 'adminlume' ),
 			'site'        => __( 'Site', 'adminlume' ),
 			'account'     => __( 'Account', 'adminlume' ),
+			'cancel'      => __( 'Cancel', 'adminlume' ),
 			'move'        => __( 'to navigate', 'adminlume' ),
 			'open'        => __( 'to open', 'adminlume' ),
 			'close'       => __( 'to close', 'adminlume' ),

@@ -151,6 +151,7 @@ try {
 	$check( array() === array_filter( $summary, static fn( $entry ) => $entry['count'] < 1 || ! str_starts_with( $entry['url'], admin_url() ) || '' === $entry['label'] ), 'phone Dashboard summary lists only non-zero counts with admin links' );
 	$check( admin_url() === $mobile_strings['dashboardUrl'] && str_contains( $mobile_strings['notices'], '%d' ) && '' !== $mobile_strings['noticesOne'], 'phone layout receives a local Dashboard URL and notice labels' );
 	$check( wp_script_is( 'adminlume-mobile-early', 'enqueued' ) && ! wp_scripts()->get_data( 'adminlume-mobile-early', 'group' ) && str_contains( implode( '', (array) wp_scripts()->get_data( 'adminlume-mobile-early', 'after' ) ), "classList.add('ra-mobile')" ), 'phone layout scope is set by an inline head script before first paint' );
+	$check( '' !== \Adminlume\Assets::palette_strings()['cancel'], 'palette receives a visible Cancel label for touch screens' );
 	$check( '' !== $mobile_strings['site'] && '' !== $mobile_strings['visitSite'] && '' !== $mobile_strings['otherTools'] && '' !== $mobile_strings['account'], 'phone menu panel receives its group labels' );
 	$check( wp_style_is( 'rounded-admin', 'enqueued' ), 'opt-in enqueues base stylesheet' );
 	$css_preferences = get_user_meta( $user_id, Settings::META_KEY, true );

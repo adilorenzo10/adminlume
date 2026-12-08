@@ -79,6 +79,8 @@
       placeholder: strings.placeholder
     });
     const escKey = element('kbd', { 'aria-hidden': 'true' }, 'Esc');
+    // Touch screens have no Escape key: a visible Cancel button closes the palette (shown on phones).
+    const cancel = element('button', { type: 'button', class: 'ra-palette-cancel' }, strings.cancel || 'Cancel');
     const list = element('ul', { id: `${id}-list`, class: 'ra-palette-list', role: 'listbox', 'aria-label': strings.results });
     const empty = element('p', { class: 'ra-palette-empty', hidden: '' });
     const live = element('p', { class: 'screen-reader-text', role: 'status', 'aria-live': 'polite' });
@@ -88,7 +90,7 @@
       hintNode.append(element('kbd', {}, keys), document.createTextNode(` ${hint}`));
       footer.append(hintNode);
     }
-    field.append(inputLabel, input, escKey);
+    field.append(inputLabel, input, escKey, cancel);
     dialog.append(field, list, empty, live, footer);
     palette.append(backdrop, dialog);
     document.body.append(palette);
@@ -195,6 +197,13 @@
     };
 
     input.addEventListener('input', render);
+    cancel.addEventListener('keydown', event => {
+      if (event.key === 'Tab' || event.key === 'Escape') {
+        event.preventDefault();
+        if (event.key === 'Escape') close();
+        else input.focus();
+      }
+    });
     input.addEventListener('keydown', event => {
       if (event.key === 'ArrowDown') {
         event.preventDefault();
@@ -210,11 +219,12 @@
         event.stopPropagation();
         close();
       } else if (event.key === 'Tab') {
-        // The field is the dialog's only focus stop; options are reached with arrows.
-        event.preventDefault();
+        // Options are reached with arrows; Tab only reaches the Cancel button where it is shown.
+        if (cancel.offsetParent === null || event.shiftKey) event.preventDefault();
       }
     });
     backdrop.addEventListener('click', () => close());
+    cancel.addEventListener('click', () => close());
     if (config.trigger) {
       config.trigger.setAttribute('aria-expanded', 'false');
       config.trigger.setAttribute('aria-controls', input.id);

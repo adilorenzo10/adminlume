@@ -144,7 +144,11 @@
     // script has built the bar, so it is looked up on click.
     if (document.getElementById('wp-admin-bar-adminlume-search') || window.adminlumeAdminPalette) {
       const button = item('search', strings.search, { 'aria-haspopup': 'dialog' });
-      button.addEventListener('click', () => window.adminlumeAdminPalette?.open());
+      button.addEventListener('click', () => {
+        // iOS does not focus tapped buttons; focus it so closing the palette returns here.
+        button.focus({ preventScroll: true });
+        window.adminlumeAdminPalette?.open();
+      });
     }
 
     // Notifications: native update and comment nodes.

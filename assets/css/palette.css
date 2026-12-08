@@ -98,6 +98,8 @@
 .ra-palette-input::placeholder { color: #646970; opacity: 1; }
 .ra-palette-input::-webkit-search-cancel-button { display: none; appearance: none; }
 
+.ra-palette .ra-palette-cancel { display: none; }
+
 .ra-palette kbd {
   padding: 1px 6px;
   border: 1px solid #dcdcde;
@@ -244,4 +246,26 @@
   .ra-palette-input { font-size: 16px; }
   .ra-palette-option { min-height: 48px; box-sizing: border-box; }
   .ra-palette-footer { display: none; }
+  .ra-palette-field { min-height: 56px; padding-inline-end: 6px; }
+  .ra-palette-field > kbd { display: none; }
+  .ra-palette .ra-palette-cancel {
+    display: block;
+    flex: 0 0 auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ra-accent, #2271b1);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ra-palette .ra-palette-cancel:active { background: #f0f0f1; }
+  .ra-palette .ra-palette-cancel:focus { box-shadow: none; outline: none; }
+  .ra-palette .ra-palette-cancel:focus-visible { outline: 2px solid var(--ra-accent, #2271b1); outline-offset: -2px; }
 }
