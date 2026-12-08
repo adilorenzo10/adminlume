@@ -126,6 +126,12 @@
         });
       });
 
+      // Screen Options and Help: the phone layout hides their toggles.
+      for (const link of document.querySelectorAll('#screen-meta-links .show-settings')) {
+        const label = cleanText(link);
+        if (label) add('tools', label, '', 'tool', () => link.click());
+      }
+
       const siteLink = byId('adminlume-site')?.querySelector(':scope > a.ab-item');
       if (usable(siteLink)) add('site', siteLink.getAttribute('title') || cleanText(siteLink), '', 'site', () => siteLink.click());
       for (const id of ['view', 'preview', 'archive']) {
@@ -144,7 +150,8 @@
       }
     };
 
-    shared.create({
+    // Exposed for the phone layout's Search button (mobile.js).
+    window.adminlumeAdminPalette = shared.create({
       id: 'ra-palette',
       strings,
       order: ['create', 'navigate', 'tools', 'site', 'account', 'commands'],

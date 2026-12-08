@@ -138,6 +138,9 @@ try {
 	$assets->enqueue();
 	$check( wp_script_is( 'rounded-admin-topbar', 'enqueued' ) && array( 'adminlume-palette' ) === wp_scripts()->registered['rounded-admin-topbar']->deps && array() === wp_scripts()->registered['adminlume-palette']->deps, 'workspace toolbar depends only on the local palette module' );
 	$check( wp_style_is( 'adminlume-palette', 'enqueued' ), 'admin palette stylesheet is enqueued' );
+	$check( wp_script_is( 'adminlume-mobile', 'enqueued' ) && array( 'rounded-admin-topbar' ) === wp_scripts()->registered['adminlume-mobile']->deps && wp_style_is( 'adminlume-mobile', 'enqueued' ), 'phone layout script and stylesheet load with the workspace toolbar' );
+	$mobile_strings = \Adminlume\Assets::mobile_strings();
+	$check( admin_url() === $mobile_strings['dashboardUrl'] && str_contains( $mobile_strings['notices'], '%d' ) && '' !== $mobile_strings['noticesOne'], 'phone layout receives a local Dashboard URL and notice labels' );
 	$check( wp_style_is( 'rounded-admin', 'enqueued' ), 'opt-in enqueues base stylesheet' );
 	$css_preferences = get_user_meta( $user_id, Settings::META_KEY, true );
 	$css_after = wp_styles()->get_data( 'rounded-admin', 'after' );
@@ -176,8 +179,11 @@ try {
 	get_current_screen()->is_block_editor( true );
 	wp_dequeue_script( 'rounded-admin-sidebar' );
 	wp_dequeue_script( 'rounded-admin-topbar' );
+	wp_dequeue_script( 'adminlume-mobile' );
+	wp_dequeue_style( 'adminlume-mobile' );
 	$assets->enqueue();
 	$check( ! wp_script_is( 'rounded-admin-sidebar', 'enqueued' ) && ! wp_script_is( 'rounded-admin-topbar', 'enqueued' ), 'block editor avoids sidebar and workspace toolbar scripts' );
+	$check( ! wp_script_is( 'adminlume-mobile', 'enqueued' ) && ! wp_style_is( 'adminlume-mobile', 'enqueued' ), 'block editor keeps its own phone layout' );
 	$editor_bar = new WP_Admin_Bar();
 	$editor_bar->add_node( array( 'id' => 'command-palette', 'title' => 'Commands' ) );
 	$chrome->leading_nodes( $editor_bar );

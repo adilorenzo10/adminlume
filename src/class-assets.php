@@ -73,6 +73,14 @@ final class Assets {
 				true
 			);
 			wp_enqueue_style( 'adminlume-palette' );
+			wp_enqueue_script(
+				'adminlume-mobile',
+				plugins_url( 'assets/js/mobile.js', $this->plugin_file ),
+				array( 'rounded-admin-topbar' ),
+				(string) filemtime( dirname( $this->plugin_file ) . '/assets/js/mobile.js' ),
+				true
+			);
+			wp_localize_script( 'adminlume-mobile', 'roundedAdminMobile', self::mobile_strings() );
 			wp_localize_script(
 				'rounded-admin-topbar',
 				'roundedAdminTopbar',
@@ -88,6 +96,9 @@ final class Assets {
 		$this->style( 'rounded-admin-toolbar', 'toolbar.css', array( 'admin-bar' ) );
 		$this->style( 'rounded-admin', 'admin.css', array( 'rounded-admin-toolbar' ) );
 		$this->add_preferences_styles( 'rounded-admin' );
+		if ( $screen && ! $screen->is_block_editor() ) {
+			$this->style( 'adminlume-mobile', 'mobile.css', array( 'rounded-admin' ) );
+		}
 		if ( wp_style_is( 'media-views', 'enqueued' ) ) {
 			$this->enqueue_media();
 		}
@@ -135,6 +146,30 @@ final class Assets {
 			'move'        => __( 'to navigate', 'adminlume' ),
 			'open'        => __( 'to open', 'adminlume' ),
 			'close'       => __( 'to close', 'adminlume' ),
+		);
+	}
+
+	/**
+	 * Labels and links for the phone layout's bottom bar and notice disclosure.
+	 *
+	 * @return array<string, string> Localized plain-text labels and the Dashboard URL.
+	 */
+	public static function mobile_strings(): array {
+		return array(
+			'nav'             => __( 'Quick navigation', 'adminlume' ),
+			'dashboard'       => __( 'Dashboard', 'adminlume' ),
+			'dashboardUrl'    => admin_url(),
+			'create'          => __( 'Create', 'adminlume' ),
+			'search'          => __( 'Search', 'adminlume' ),
+			'notifications'   => __( 'Notifications', 'adminlume' ),
+			'noNotifications' => __( 'No notifications', 'adminlume' ),
+			'menu'            => __( 'Menu', 'adminlume' ),
+			'close'           => __( 'Close', 'adminlume' ),
+			/* translators: %d: Number of folded admin notices (two or more). */
+			'notices'         => __( '%d notices', 'adminlume' ),
+			'noticesOne'      => __( '1 notice', 'adminlume' ),
+			'showNotices'     => _x( 'Show', 'admin notices', 'adminlume' ),
+			'hideNotices'     => _x( 'Hide', 'admin notices', 'adminlume' ),
 		);
 	}
 

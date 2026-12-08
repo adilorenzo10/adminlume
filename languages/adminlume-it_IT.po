@@ -69,6 +69,7 @@ msgstr "Nascondi"
 msgid "Show admin toolbar"
 msgstr "Mostra barra amministrativa"
 
+#: src/class-assets.php:160
 #: src/class-chrome.php:326
 #: src/class-frontendtoolbar.php:129
 msgid "Dashboard"
@@ -149,67 +150,68 @@ msgstr "Salva preferenze"
 msgid "On your site, only your admin toolbar is restyled; visitors see no changes. No remote fonts, tracking, or frameworks. The block editor and third-party plugins keep their own controls."
 msgstr "Sul sito, solo la tua barra amministrativa riceve lo stesso stile: nessuna modifica per i visitatori. Nessun font remoto, tracciamento o framework. Editor a blocchi e plugin esterni mantengono i propri controlli."
 
-#: src/class-assets.php:122
+#: src/class-assets.php:133
 msgid "Command palette"
 msgstr "Palette dei comandi"
 
-#: src/class-assets.php:123
+#: src/class-assets.php:134
 msgid "Search screens, actions and tools…"
 msgstr "Cerca schermate, azioni e strumenti…"
 
-#: src/class-assets.php:124
+#: src/class-assets.php:135
 msgid "Results"
 msgstr "Risultati"
 
 #. translators: %s: Text typed into the command palette.
-#: src/class-assets.php:126
+#: src/class-assets.php:137
 #, php-format
 msgid "No results for “%s”"
 msgstr "Nessun risultato per «%s»"
 
 #. translators: %d: Number of command palette results.
-#: src/class-assets.php:128
+#: src/class-assets.php:139
 #, php-format
 msgid "%d results"
 msgstr "%d risultati"
 
-#: src/class-assets.php:130
+#: src/class-assets.php:141
+#: src/class-assets.php:162
 msgid "Create"
 msgstr "Crea"
 
-#: src/class-assets.php:131
+#: src/class-assets.php:142
 msgid "Go to"
 msgstr "Vai a"
 
-#: src/class-assets.php:132
+#: src/class-assets.php:143
 msgid "Notifications and tools"
 msgstr "Notifiche e strumenti"
 
-#: src/class-assets.php:133
+#: src/class-assets.php:144
 msgid "Site"
 msgstr "Sito"
 
-#: src/class-assets.php:134
+#: src/class-assets.php:145
 msgid "Account"
 msgstr "Account"
 
-#: src/class-assets.php:82
+#: src/class-assets.php:90
 msgid "WordPress"
 msgstr "WordPress"
 
-#: src/class-assets.php:83
+#: src/class-assets.php:91
 msgid "Open WordPress commands"
 msgstr "Apri i comandi di WordPress"
 
-#: src/class-assets.php:135
+#: src/class-assets.php:146
 msgid "to navigate"
 msgstr "per spostarti"
 
-#: src/class-assets.php:136
+#: src/class-assets.php:147
 msgid "to open"
 msgstr "per aprire"
 
-#: src/class-assets.php:137
+#: src/class-assets.php:148
 msgid "to close"
 msgstr "per chiudere"
 
@@ -234,6 +236,7 @@ msgstr "Da altri plugin"
 msgid "Adminlume preferences"
 msgstr "Preferenze Adminlume"
 
+#: src/class-assets.php:165
 #: src/class-chrome.php:307
 msgid "No notifications"
 msgstr "Nessuna notifica"
@@ -266,10 +269,47 @@ msgstr "Notifiche: %s"
 msgid "Search the site for “%s”"
 msgstr "Cerca «%s» nel sito"
 
+#: src/class-assets.php:163
 #: src/class-frontendtoolbar.php:137
 msgid "Search"
 msgstr "Cerca"
 
-#: src/class-assets.php:129
+#: src/class-assets.php:140
 msgid "1 result"
 msgstr "1 risultato"
+
+#: src/class-assets.php:159
+msgid "Quick navigation"
+msgstr "Navigazione rapida"
+
+#: src/class-assets.php:164
+msgid "Notifications"
+msgstr "Notifiche"
+
+#: src/class-assets.php:166
+msgid "Menu"
+msgstr "Menu"
+
+#: src/class-assets.php:167
+msgid "Close"
+msgstr "Chiudi"
+
+#. translators: %d: Number of folded admin notices (two or more).
+#: src/class-assets.php:169
+#, php-format
+msgid "%d notices"
+msgstr "%d avvisi"
+
+#: src/class-assets.php:170
+msgid "1 notice"
+msgstr "1 avviso"
+
+#: src/class-assets.php:171
+msgctxt "admin notices"
+msgid "Show"
+msgstr "Mostra"
+
+#: src/class-assets.php:172
+msgctxt "admin notices"
+msgid "Hide"
+msgstr "Nascondi"

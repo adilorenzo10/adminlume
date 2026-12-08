@@ -16,6 +16,7 @@
 | `assets/css/woocommerce.css` | Relevant classic WooCommerce surfaces. |
 | `assets/js/sidebar.js` | Independent sidebar scrolling, flyout positioning, and moving the collapse control into the workspace header. |
 | `assets/js/topbar.js` | Desktop node regrouping (restored on mobile) and the admin palette index. |
+| `assets/js/mobile.js`, `assets/css/mobile.css` | Phone layout (≤782px, classic screens): bottom navigation bar, Create and Notifications sheets, folded admin notices, menu backdrop, sticky save bar, and overflow fixes. Built from native controls and undone on wider viewports. |
 | `assets/css/frontend-toolbar.css`, `assets/js/frontend-toolbar.js` | Standalone public-site dock; no theme build dependency. |
 | `languages/` | Development-only gettext POT and Italian PO/MO catalogs, excluded from release ZIPs; WordPress.org distributes runtime language packs. |
 
@@ -110,6 +111,7 @@ With PHP and Node.js installed, run from the repository root:
 find . -path './.git' -prune -o -name '*.php' -exec php -l {} \;
 node --check assets/js/sidebar.js
 node --check assets/js/topbar.js
+node --check assets/js/mobile.js
 node --check assets/js/palette.js
 node --check assets/js/frontend-toolbar.js
 node --check tests/topbar-browser.cjs
@@ -142,6 +144,7 @@ The Plugin Check plugin must be installed in that isolated test site. Record the
 - With WooCommerce installed, test products, categories, orders including HPOS, and other relevant WooCommerce screens.
 - Check expanded/collapsed navigation, sidebar scrolling, flyouts near viewport edges, and the collapse control in the workspace header.
 - Check the workspace header at 1440px, 1180px and 900px, the breadcrumb, environment badge, notifications and overflow menus, and the command palette (results, arrow keys, Enter, Escape, empty state).
+- At 375px, check the bottom bar (Dashboard, Create and Notifications sheets, full-screen Search, Menu open/close and the dimmed backdrop), folded notices (show/hide; success messages stay visible), the sticky save bar on Settings and WooCommerce settings, and that no screen scrolls sideways. Widen past 782px and confirm everything returns to the desktop layout.
 - Check keyboard focus, `Cmd+K` / `Ctrl+K`, Escape, toolbar menus, hide/reopen focus restoration, touch input, and reduced motion.
 - Check desktop, tablet, narrow mobile, RTL, light/dark personal backgrounds, and blocked JavaScript or browser storage.
 - Verify front-end dock placement, guest pages, a hidden native toolbar, theme switching, and absence of admin assets on public pages.

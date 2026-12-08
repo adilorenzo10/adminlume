@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T11:39:37+00:00\n"
+"POT-Creation-Date: 2026-12-08T12:04:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: adminlume\n"
@@ -37,72 +37,125 @@ msgstr ""
 msgid "Dilorsoft"
 msgstr ""
 
-#: src/class-assets.php:82
+#: src/class-assets.php:90
 msgid "WordPress"
 msgstr ""
 
-#: src/class-assets.php:83
+#: src/class-assets.php:91
 msgid "Open WordPress commands"
 msgstr ""
 
-#: src/class-assets.php:122
+#: src/class-assets.php:133
 msgid "Command palette"
 msgstr ""
 
-#: src/class-assets.php:123
+#: src/class-assets.php:134
 msgid "Search screens, actions and tools…"
 msgstr ""
 
-#: src/class-assets.php:124
+#: src/class-assets.php:135
 msgid "Results"
 msgstr ""
 
 #. translators: %s: Text typed into the command palette.
-#: src/class-assets.php:126
+#: src/class-assets.php:137
 #, php-format
 msgid "No results for “%s”"
 msgstr ""
 
 #. translators: %d: Number of command palette results.
-#: src/class-assets.php:128
+#: src/class-assets.php:139
 #, php-format
 msgid "%d results"
 msgstr ""
 
-#: src/class-assets.php:129
+#: src/class-assets.php:140
 msgid "1 result"
 msgstr ""
 
-#: src/class-assets.php:130
+#: src/class-assets.php:141
+#: src/class-assets.php:162
 msgid "Create"
 msgstr ""
 
-#: src/class-assets.php:131
+#: src/class-assets.php:142
 msgid "Go to"
 msgstr ""
 
-#: src/class-assets.php:132
+#: src/class-assets.php:143
 msgid "Notifications and tools"
 msgstr ""
 
-#: src/class-assets.php:133
+#: src/class-assets.php:144
 msgid "Site"
 msgstr ""
 
-#: src/class-assets.php:134
+#: src/class-assets.php:145
 msgid "Account"
 msgstr ""
 
-#: src/class-assets.php:135
+#: src/class-assets.php:146
 msgid "to navigate"
 msgstr ""
 
-#: src/class-assets.php:136
+#: src/class-assets.php:147
 msgid "to open"
 msgstr ""
 
-#: src/class-assets.php:137
+#: src/class-assets.php:148
 msgid "to close"
+msgstr ""
+
+#: src/class-assets.php:159
+msgid "Quick navigation"
+msgstr ""
+
+#: src/class-assets.php:160
+#: src/class-chrome.php:326
+#: src/class-frontendtoolbar.php:129
+msgid "Dashboard"
+msgstr ""
+
+#: src/class-assets.php:163
+#: src/class-frontendtoolbar.php:137
+msgid "Search"
+msgstr ""
+
+#: src/class-assets.php:164
+msgid "Notifications"
+msgstr ""
+
+#: src/class-assets.php:165
+#: src/class-chrome.php:307
+msgid "No notifications"
+msgstr ""
+
+#: src/class-assets.php:166
+msgid "Menu"
+msgstr ""
+
+#: src/class-assets.php:167
+msgid "Close"
+msgstr ""
+
+#. translators: %d: Number of folded admin notices (two or more).
+#: src/class-assets.php:169
+#, php-format
+msgid "%d notices"
+msgstr ""
+
+#: src/class-assets.php:170
+msgid "1 notice"
+msgstr ""
+
+#: src/class-assets.php:171
+msgctxt "admin notices"
+msgid "Show"
+msgstr ""
+
+#: src/class-assets.php:172
+msgctxt "admin notices"
+msgid "Hide"
 msgstr ""
 
 #: src/class-chrome.php:176
@@ -144,10 +197,6 @@ msgstr ""
 msgid "Notifications: %s"
 msgstr ""
 
-#: src/class-chrome.php:307
-msgid "No notifications"
-msgstr ""
-
 #: src/class-chrome.php:322
 msgid "All updates"
 msgstr ""
@@ -155,11 +204,6 @@ msgstr ""
 #: src/class-chrome.php:324
 #: src/class-frontendtoolbar.php:72
 msgid "Comments"
-msgstr ""
-
-#: src/class-chrome.php:326
-#: src/class-frontendtoolbar.php:129
-msgid "Dashboard"
 msgstr ""
 
 #: src/class-chrome.php:449
@@ -194,10 +238,6 @@ msgstr ""
 #: src/class-frontendtoolbar.php:81
 #, php-format
 msgid "Search the site for “%s”"
-msgstr ""
-
-#: src/class-frontendtoolbar.php:137
-msgid "Search"
 msgstr ""
 
 #: src/class-settings.php:80
