@@ -2,11 +2,11 @@
 
 ## Current status: published on WordPress.org
 
-Adminlume is published in the WordPress.org Plugin Directory under the `adminlume` slug. The `dilorsoft` account committed SVN revision 3809784 on 2026-11-18, which created `/tags/0.4.2` from `/trunk` and added the listing icons to top-level `/assets`. Version 0.5.0 followed in SVN revision 3829337 on 2026-11-27 (`/tags/0.5.0`, Git tag `v0.5.0` on `6784854`); its runtime files match the GitHub Release ZIP, SHA-256 `b34d755fde04722c15d245326dced086389f70b3fce0493206ebf70962cd946e`. Version 0.5.1 followed in SVN revision 3829428 on 2026-11-27 (`/tags/0.5.1`, Git tag `v0.5.1` on `5652953`); its runtime files match the GitHub Release ZIP, SHA-256 `692674f2f52641f30558f96d48e5f1947c0475a1e31901126c71b6794147a970`. Version 0.6.0 followed in SVN revision 3852197 on 2026-12-08 (`/tags/0.6.0`, Git tag `v0.6.0` on `332fafa`); its runtime files match the GitHub Release ZIP, SHA-256 `50b0ed000bcf9ac016d70b8b8c90ca0bc5d6cdd60c0901018813d9043f612d52`. 0.6.0 is the current stable tag.
+Adminlume is published in the WordPress.org Plugin Directory under the `adminlume` slug. The `dilorsoft` account committed SVN revision 3809784 on 2026-11-18, which created `/tags/0.4.2` from `/trunk` and added the listing icons to top-level `/assets`. Version 0.5.0 followed in SVN revision 3829337 on 2026-11-27 (`/tags/0.5.0`, Git tag `v0.5.0` on `6784854`); its runtime files match the GitHub Release ZIP, SHA-256 `b34d755fde04722c15d245326dced086389f70b3fce0493206ebf70962cd946e`. Version 0.5.1 followed in SVN revision 3829428 on 2026-11-27 (`/tags/0.5.1`, Git tag `v0.5.1` on `5652953`); its runtime files match the GitHub Release ZIP, SHA-256 `692674f2f52641f30558f96d48e5f1947c0475a1e31901126c71b6794147a970`. Version 0.6.0 followed in SVN revision 3852197 on 2026-12-08 (`/tags/0.6.0`, Git tag `v0.6.0` on `332fafa`); its runtime files match the GitHub Release ZIP, SHA-256 `50b0ed000bcf9ac016d70b8b8c90ca0bc5d6cdd60c0901018813d9043f612d52`. Version 0.7.0 followed in SVN revision 3852278 on 2026-12-08 (`/tags/0.7.0`, Git tag `v0.7.0` on `db54176`); its runtime files match the GitHub Release ZIP, SHA-256 `5ff7ccd20809fabef53e60b8453c3ac5b197f6965bae005fd5d045bb099c6748`. 0.7.0 is the current stable tag.
 
 - Public listing: `https://wordpress.org/plugins/adminlume/`
 - SVN repository: `https://plugins.svn.wordpress.org/adminlume`
-- Current stable release: 0.6.0 (first SVN release 0.4.2: [verification report](review-0.4.2.md))
+- Current stable release: 0.7.0 (first SVN release 0.4.2: [verification report](review-0.4.2.md))
 
 Installations of 0.4.2 or later receive updates through WordPress's native directory update channel when a newer stable tag is published in SVN. GitHub remains the development/source archive, not an installed update provider; a GitHub tag or release does not publish anything to WordPress.org.
 
@@ -29,6 +29,7 @@ dist/wordpress-org/svn/
   tags/0.5.0/...            # Immutable runtime snapshot of 0.5.0
   tags/0.5.1/...            # Immutable runtime snapshot of 0.5.1
   tags/0.6.0/...            # Immutable runtime snapshot of 0.6.0
+  tags/0.7.0/...            # Immutable runtime snapshot of 0.7.0
   assets/icon.svg
   assets/icon-128x128.png
   assets/icon-256x256.png
