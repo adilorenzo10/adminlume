@@ -2,7 +2,7 @@
 
 ## Current status: published on WordPress.org
 
-Adminlume is published in the WordPress.org Plugin Directory under the `adminlume` slug. The `dilorsoft` account committed SVN revision 3809784 on 2026-11-18, which created `/tags/0.4.2` from `/trunk` and added the listing icons to top-level `/assets`. Version 0.5.0 followed in SVN revision 3829337 on 2026-11-27 (`/tags/0.5.0`, Git tag `v0.5.0` on `6784854`); its runtime files match the GitHub Release ZIP, SHA-256 `b34d755fde04722c15d245326dced086389f70b3fce0493206ebf70962cd946e`. Version 0.5.1 followed in SVN revision 3829428 on 2026-11-27 (`/tags/0.5.1`, Git tag `v0.5.1` on `5652953`); its runtime files match the GitHub Release ZIP, SHA-256 `692674f2f52641f30558f96d48e5f1947c0475a1e31901126c71b6794147a970`. Version 0.6.0 followed in SVN revision 3852197 on 2026-12-08 (`/tags/0.6.0`, Git tag `v0.6.0` on `332fafa`); its runtime files match the GitHub Release ZIP, SHA-256 `50b0ed000bcf9ac016d70b8b8c90ca0bc5d6cdd60c0901018813d9043f612d52`. Version 0.7.0 followed in SVN revision 3852278 on 2026-12-08 (`/tags/0.7.0`, Git tag `v0.7.0` on `db54176`); its runtime files match the GitHub Release ZIP, SHA-256 `5ff7ccd20809fabef53e60b8453c3ac5b197f6965bae005fd5d045bb099c6748`. 0.7.0 is the current stable tag.
+Adminlume is published in the WordPress.org Plugin Directory under the `adminlume` slug. The `dilorsoft` account committed SVN revision 3809784 on 2026-11-18, which created `/tags/0.4.2` from `/trunk` and added the listing icons to top-level `/assets`. Version 0.5.0 followed in SVN revision 3829337 on 2026-11-27 (`/tags/0.5.0`, Git tag `v0.5.0` on `6784854`); its runtime files match the GitHub Release ZIP, SHA-256 `b34d755fde04722c15d245326dced086389f70b3fce0493206ebf70962cd946e`. Version 0.5.1 followed in SVN revision 3829428 on 2026-11-27 (`/tags/0.5.1`, Git tag `v0.5.1` on `5652953`); its runtime files match the GitHub Release ZIP, SHA-256 `692674f2f52641f30558f96d48e5f1947c0475a1e31901126c71b6794147a970`. Version 0.6.0 followed in SVN revision 3852197 on 2026-12-08 (`/tags/0.6.0`, Git tag `v0.6.0` on `332fafa`); its runtime files match the GitHub Release ZIP, SHA-256 `50b0ed000bcf9ac016d70b8b8c90ca0bc5d6cdd60c0901018813d9043f612d52`. Version 0.7.0 followed in SVN revision 3852278 on 2026-12-08 (`/tags/0.7.0`, Git tag `v0.7.0` on `db54176`); its runtime files match the GitHub Release ZIP, SHA-256 `5ff7ccd20809fabef53e60b8453c3ac5b197f6965bae005fd5d045bb099c6748`. 0.7.0 is the current stable tag. Six screenshots (from `.wordpress-org/`) and their readme captions were added in SVN revision 3852341 as a readme-only change to `/trunk` and `/tags/0.7.0`.
 
 - Public listing: `https://wordpress.org/plugins/adminlume/`
 - SVN repository: `https://plugins.svn.wordpress.org/adminlume`
@@ -33,6 +33,7 @@ dist/wordpress-org/svn/
   assets/icon.svg
   assets/icon-128x128.png
   assets/icon-256x256.png
+  assets/screenshot-1.png   # ... screenshot-6.png, from .wordpress-org/
 ```
 
 Listing icons belong in the top-level SVN `assets/` directory. Runtime icons under `trunk/assets/images/` and `tags/X.Y.Z/assets/images/` are a separate part of the installable plugin. Do not copy Git metadata, development catalogs, Composer tools, tests, ZIPs, checksums, or preparation reports into SVN.
@@ -73,7 +74,7 @@ For WordPress.org, copy these three files into the **top-level SVN `/assets/` di
 Optional listing artwork:
 
 - `banner-772x250.png` and optionally `banner-1544x500.png`.
-- Real `screenshot-1.png`, `screenshot-2.png`, etc., with matching numbered captions under `== Screenshots ==` in `readme.txt`.
+- Real `screenshot-1.png`, `screenshot-2.png`, etc., with matching numbered captions under `== Screenshots ==` in `readme.txt`. The sources live in `.wordpress-org/` in Git (outside the release ZIP) and are copied to the top-level SVN `/assets/`. They were captured from a local test site with the admin language set to English, the site name replaced by "Demo Store" in the page, and unrelated third-party notices hidden: desktop at 1280×800 rendered at 2× and saved at 1600×1000, phones at 375×812 saved at 750×1624.
 
 SVG icons need a PNG fallback. File dimensions must match their names. See the official [plugin assets guide](https://developer.wordpress.org/plugins/wordpress-org/plugin-assets/). Do not add fake screenshots or declare an icon to be a registered trademark without a basis for that claim.
 

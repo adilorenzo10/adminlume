@@ -80,6 +80,15 @@ Deactivation restores the native appearance and retains personal preferences. Th
 
 No. Native WordPress surfaces are the primary target. The block editor retains its own controls, and arbitrary React applications or fully custom plugin screens are not comprehensively restyled. Test your theme and plugin combination before deployment.
 
+== Screenshots ==
+
+1. The desktop workspace: independently scrolling sidebar, a 48px header with breadcrumb, environment badge, command field, New button, notifications, and account menu, and softer rounded panels.
+2. The command palette (Cmd+K / Ctrl+K) searching admin screens, New actions, and tools that are already on the page.
+3. On phones: a floating bottom bar, folded notices, and a "Needs attention" summary on the Dashboard.
+4. The full-screen phone menu, built from the native admin menu with the current section open and counts visible.
+5. Phone list tables show key details under each title without expanding the row: dates and status for pages and posts; image, price, stock, and SKU for products; total and status for orders.
+6. Personal preferences: enable Adminlume for your account, pick sidebar and accent colors, panel radius, and the WooCommerce app banner.
+
 == Copyright and License ==
 
 Copyright (c) 2026 Dilorsoft.
