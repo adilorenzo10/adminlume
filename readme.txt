@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.7.1
+Stable tag: 0.8.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -109,6 +109,13 @@ The software license grants no separate trademark license. Independent forks mus
 
 == Changelog ==
 
+= 0.8.0 =
+
+* Adminlume is now enabled by default for accounts that have not saved their preferences; an explicit opt-out is kept.
+* Redesign the login screen for desktop and phones, with the site icon and name. Administrators can turn it off in Site settings.
+* Add an optional custom login address. Visitors who are not signed in get a "page not found" error on wp-login.php and wp-admin. Define ADMINLUME_DISABLE_CUSTOM_LOGIN to turn it off from wp-config.php. Not available on multisite.
+* On phones, show Posts, Pages, Products and other content lists as cards: tap a card to edit, use the ⋯ button for its actions, and use the filter pills, search field, Filters, and Select (bulk actions) above the list.
+
 = 0.7.1 =
 
 * Version CSS and JavaScript by their contents, so browsers load the new files after an update instead of keeping cached ones from the previous release.
@@ -205,6 +212,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.8.0 =
+
+Turns Adminlume on for accounts that never saved preferences, redesigns the login screen, adds an optional custom login address, and shows content lists as cards on phones. Personal preferences are retained.
 
 = 0.7.1 =
 
