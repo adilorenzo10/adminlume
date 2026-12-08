@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Adminlume
  * Description: A lightweight WordPress admin interface and frontend dock with personal preferences.
- * Version: 0.5.1
+ * Version: 0.6.0
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Author: Dilorsoft

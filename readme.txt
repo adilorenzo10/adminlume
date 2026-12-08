@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.5.1
+Stable tag: 0.6.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -92,6 +92,14 @@ The software license grants no separate trademark license. Independent forks mus
 
 == Changelog ==
 
+= 0.6.0 =
+
+* Add a phone layout for classic admin screens: a bottom navigation bar with Dashboard, Create, Search, Notifications, and Menu.
+* Show Create and Notifications in bottom sheets, open the command palette full screen, and dim the page behind the native menu (a tap outside only closes it).
+* Fold page-level notices behind one button on phones; success messages stay visible. Screen Options and Help move into the palette.
+* Keep the save button above the bar on settings pages, stop tab rows and enhanced selects from widening the page, and use 16px fields so iOS does not zoom.
+* Align the workspace breadcrumb with the page content and the folded sidebar's expand button with the menu icons.
+
 = 0.5.1 =
 
 * Add the Adminlume command palette to the front-end dock: a Search button and Cmd+K / Ctrl+K open New actions, dock actions, admin screens from the user's last admin visit, plugin tools, account links, and site search.
@@ -165,6 +173,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.6.0 =
+
+Makes classic admin screens usable on phones with a bottom navigation bar, a full-screen command palette, folded notices, and a sticky save button. Personal preferences are retained.
 
 = 0.5.1 =
 
