@@ -99,6 +99,9 @@ No. Native WordPress surfaces are the primary target. The block editor retains i
 8. Site settings for administrators: the login screen design and an optional custom login address that replaces wp-login.php.
 9. The redesigned login screen on desktop, with the site icon and name.
 10. The login screen on a phone: full-width fields and a large Log In button.
+11. The front-end bar on the public site for logged-in users: Dashboard, Edit, Create, Search, and Menu, styled like the phone bar in the admin.
+12. The same bar on a phone, full width at the bottom of the page.
+13. The front-end Menu sheet: site links, other plugins' toolbar items (folded), account links, Log Out, and a control to hide the bar.
 
 == Copyright and License ==
 
