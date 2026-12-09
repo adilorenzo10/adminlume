@@ -2,9 +2,9 @@
 Contributors: dilorsoft
 Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.8.0
+Stable tag: 0.9.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -112,6 +112,12 @@ The software license grants no separate trademark license. Independent forks mus
 
 == Changelog ==
 
+= 0.9.0 =
+
+* Rebuild the front-end admin bar to match the phone bar in the admin: Dashboard, Edit, Create, Search and a Menu sheet with site links, notifications, other plugins' tools and your account, on desktop and phones.
+* Fix the front-end bar on WordPress 7.2, where the new toolbar icons showed twice and the site name overflowed.
+* The native toolbar no longer flashes at the top of the page before the front-end bar appears; without JavaScript the native toolbar is shown unchanged.
+
 = 0.8.0 =
 
 * Adminlume is now enabled by default for accounts that have not saved their preferences; an explicit opt-out is kept.
@@ -215,6 +221,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.9.0 =
+
+Rebuilds the front-end admin bar to match the phone bar in the admin and fixes it on WordPress 7.2. Personal preferences are retained.
 
 = 0.8.0 =
 
