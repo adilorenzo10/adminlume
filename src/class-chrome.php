@@ -147,19 +147,14 @@ final class Chrome {
 	}
 
 	/**
-	 * Check whether the workspace header applies to this request.
-	 *
-	 * The block editor keeps the compact native toolbar because its fixed
-	 * interface is positioned against WordPress's 32px toolbar height.
+	 * Check whether the workspace header applies to this request: every admin
+	 * screen, including the block editor, whose full-screen layout follows the
+	 * toolbar height WordPress exposes as --wp-admin--admin-bar--height.
 	 *
 	 * @return bool Whether workspace nodes may be added.
 	 */
 	private function workspace(): bool {
-		if ( ! is_admin() || ! $this->enabled() ) {
-			return false;
-		}
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		return ! ( $screen && $screen->is_block_editor() );
+		return is_admin() && $this->enabled();
 	}
 
 	/**

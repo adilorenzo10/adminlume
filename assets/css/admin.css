@@ -242,6 +242,11 @@ body.rounded-admin #adminmenu > li.wp-menu-separator {
 }
 body.rounded-admin #adminmenu > li.menu-top > a.menu-top { min-height: 32px; }
 body.rounded-admin #adminmenu > li.menu-top > a.menu-top > .wp-menu-image { height: 32px; }
+/* The icon box centers its glyph; core's top spacing would push it below the label. */
+body.rounded-admin #adminmenu > li.menu-top > a.menu-top > .wp-menu-image::before {
+  margin-block: 0;
+  padding-block: 0;
+}
 body.rounded-admin #adminmenu .wp-menu-name {
   font-size: 14px;
   font-weight: 400;
@@ -328,7 +333,6 @@ body.rounded-admin #adminmenu :is(#menu-dashboard, #menu-posts, #menu-posts-post
   display: inline-block;
   width: 18px;
   height: 18px;
-  margin-top: 7px;
   padding: 0;
   background: currentColor;
   mask: var(--ra-icon) center / contain no-repeat;
@@ -450,9 +454,10 @@ body.rounded-admin:not(.block-editor-page) .wp-list-table > tbody > tr:hover { b
 body.rounded-admin:not(.block-editor-page) .tablenav { margin-block: 12px; }
 body.rounded-admin:not(.block-editor-page) .subsubsub { margin-bottom: 10px; }
 
-body.rounded-admin:not(.block-editor-page) .wp-core-ui .button,
-body.rounded-admin:not(.block-editor-page).wp-core-ui .button,
-body.rounded-admin:not(.block-editor-page) .page-title-action {
+/* Classic buttons, also in the block editor (meta boxes, plugin controls). */
+body.rounded-admin .wp-core-ui :is(.button, .button-primary, .button-secondary),
+body.rounded-admin.wp-core-ui :is(.button, .button-primary, .button-secondary),
+body.rounded-admin .page-title-action {
   border-radius: 8px;
   border-color: #c7c7c7;
   background: #fff;
@@ -460,21 +465,21 @@ body.rounded-admin:not(.block-editor-page) .page-title-action {
   box-shadow: 0 1px 1px rgb(0 0 0 / 5%);
   font-weight: 500;
 }
-body.rounded-admin:not(.block-editor-page).wp-core-ui .button-primary {
+body.rounded-admin.wp-core-ui .button-primary {
   background: var(--ra-accent);
   border-color: var(--ra-accent);
   color: var(--ra-accent-text);
   text-shadow: none;
 }
-body.rounded-admin:not(.block-editor-page).wp-core-ui .button-primary:hover { filter: brightness(.93); }
-body.rounded-admin:not(.block-editor-page).wp-core-ui .button:not(.button-primary):hover,
-body.rounded-admin:not(.block-editor-page) .wrap .page-title-action:hover {
+body.rounded-admin.wp-core-ui .button-primary:hover { filter: brightness(.93); }
+body.rounded-admin.wp-core-ui .button:not(.button-primary):hover,
+body.rounded-admin .wrap .page-title-action:hover {
   background: #f1f1f1;
   border-color: #999;
   color: #252525;
 }
-body.rounded-admin:not(.block-editor-page).wp-core-ui .button:disabled,
-body.rounded-admin:not(.block-editor-page).wp-core-ui .button.disabled {
+body.rounded-admin.wp-core-ui .button:disabled,
+body.rounded-admin.wp-core-ui .button.disabled {
   background: #eee !important;
   border-color: #ddd !important;
   color: #777 !important;

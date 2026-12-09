@@ -124,29 +124,29 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
 }
 
 /*
- * Workspace header (desktop, classic admin screens only).
- * The block editor and the native mobile toolbar keep WordPress's geometry.
+ * Workspace header (desktop, every admin screen including the block editor).
+ * The native mobile toolbar keeps WordPress's geometry.
  * WordPress positions the document with --wp-admin--admin-bar--height, so the
  * taller bar is declared on the root element and core offsets follow it.
  */
 @media (min-width: 783px) {
-  html.wp-toolbar:has(> body.rounded-admin:not(.block-editor-page)) {
+  html.wp-toolbar:has(> body.rounded-admin) {
     --wp-admin--admin-bar--height: 48px;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar {
+  body.rounded-admin #wpadminbar {
     height: 48px;
     padding-inline: 12px;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar {
+  body.rounded-admin #wpadminbar #wp-toolbar {
     display: flex;
     align-items: center;
     gap: 8px;
     height: 48px;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-root-default {
+  body.rounded-admin #wpadminbar #wp-admin-bar-root-default {
     display: flex;
     flex: 1 1 auto;
     align-items: center;
@@ -155,32 +155,32 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     float: none;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-top-secondary {
+  body.rounded-admin #wpadminbar #wp-admin-bar-top-secondary {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
     float: none;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li {
+  body.rounded-admin #wpadminbar #wp-toolbar .ab-top-menu > li {
     float: none;
     margin: 0;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li > .ab-item {
+  body.rounded-admin #wpadminbar #wp-toolbar .ab-top-menu > li > .ab-item {
     height: 36px;
     padding-inline: 10px;
     line-height: 36px;
     border-radius: 10px;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar .ab-top-menu > li.menupop > .ab-sub-wrapper {
+  body.rounded-admin #wpadminbar .ab-top-menu > li.menupop > .ab-sub-wrapper {
     top: 42px;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li > .ab-item:focus-visible,
-  body.rounded-admin:not(.block-editor-page) #wpadminbar .ra-search-trigger:focus-visible,
-  body.rounded-admin:not(.block-editor-page) #wpadminbar .ra-crumb:focus-visible {
+  body.rounded-admin #wpadminbar #wp-toolbar .ab-top-menu > li > .ab-item:focus-visible,
+  body.rounded-admin #wpadminbar .ra-search-trigger:focus-visible,
+  body.rounded-admin #wpadminbar .ra-crumb:focus-visible {
     outline: 2px solid var(--ra-chrome-strong);
     outline-offset: 2px;
   }
@@ -192,12 +192,12 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
   }
 
   /* Static nodes have no hover surface. */
-  body.rounded-admin:not(.block-editor-page) #wpadminbar :is(#wp-admin-bar-adminlume-breadcrumb, #wp-admin-bar-adminlume-environment, #wp-admin-bar-adminlume-search):hover > .ab-item {
+  body.rounded-admin #wpadminbar :is(#wp-admin-bar-adminlume-breadcrumb, #wp-admin-bar-adminlume-environment, #wp-admin-bar-adminlume-search):hover > .ab-item {
     background: transparent;
   }
 
   /* Site: aligned with the sidebar so both form one continuous frame. */
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-adminlume-site {
+  body.rounded-admin #wpadminbar #wp-admin-bar-adminlume-site {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
@@ -207,13 +207,13 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     box-sizing: border-box;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-adminlume-site > .ab-item {
+  body.rounded-admin #wpadminbar #wp-admin-bar-adminlume-site > .ab-item {
     flex: 1 1 auto;
     min-width: 0;
     color: var(--ra-chrome-strong);
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar .ra-site-name {
+  body.rounded-admin #wpadminbar .ra-site-name {
     display: block;
     overflow: hidden;
     color: inherit;
@@ -224,7 +224,7 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     text-overflow: ellipsis;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar .ra-collapse-host {
+  body.rounded-admin #wpadminbar .ra-collapse-host {
     display: flex;
     flex: 0 0 36px;
     margin: 0;
@@ -232,7 +232,7 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     list-style: none;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar .ra-collapse-host #collapse-menu {
+  body.rounded-admin #wpadminbar .ra-collapse-host #collapse-menu {
     position: static;
     display: block;
     width: 36px;
@@ -240,19 +240,19 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     margin: 0;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar .ra-collapse-host #collapse-button {
+  body.rounded-admin #wpadminbar .ra-collapse-host #collapse-button {
     width: 36px;
     height: 36px;
     box-sizing: border-box;
     border-radius: 10px;
   }
 
-  body.rounded-admin.folded:not(.block-editor-page) #wpadminbar #wp-admin-bar-adminlume-site > .ab-item {
+  body.rounded-admin.folded #wpadminbar #wp-admin-bar-adminlume-site > .ab-item {
     display: none;
   }
 
   /* Breadcrumb, environment and contextual actions. */
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-adminlume-breadcrumb {
+  body.rounded-admin #wpadminbar #wp-admin-bar-adminlume-breadcrumb {
     flex: 0 1 auto;
     min-width: 0;
   }
@@ -260,11 +260,11 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
   /* The breadcrumb text starts on the same line as the page title (.wrap's left
      edge): the item begins at the sidebar edge, so its start padding equals the
      content inset (#wpcontent padding plus .wrap margin) at each breakpoint. */
-  body.rounded-admin:not(.block-editor-page) {
+  body.rounded-admin {
     --ra-crumb-inset: 6px;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-breadcrumb > .ab-item {
+  body.rounded-admin #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-breadcrumb > .ab-item {
     display: flex;
     min-width: 0;
     padding-inline: var(--ra-crumb-inset) 4px;
@@ -278,6 +278,7 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
   }
 
   body.rounded-admin #wpadminbar .ra-crumb {
+    height: auto;
     color: var(--ra-chrome-muted);
     font-size: 13px;
     line-height: 36px;
@@ -305,7 +306,7 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-adminlume-environment > .ab-item {
+  body.rounded-admin #wpadminbar #wp-admin-bar-adminlume-environment > .ab-item {
     display: flex;
     align-items: center;
     padding-inline: 2px;
@@ -326,24 +327,24 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
   body.rounded-admin #wpadminbar .ra-env-development { background: #c4b5fd; }
   body.rounded-admin #wpadminbar .ra-env-local { background: #86efac; color: #0b2b14; }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar :is(#wp-admin-bar-view, #wp-admin-bar-preview, #wp-admin-bar-archive, #wp-admin-bar-edit) > .ab-item {
+  body.rounded-admin #wpadminbar :is(#wp-admin-bar-view, #wp-admin-bar-preview, #wp-admin-bar-archive, #wp-admin-bar-edit) > .ab-item {
     color: var(--ra-chrome-muted);
     font-size: 12.5px;
     white-space: nowrap;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li:is(#wp-admin-bar-view, #wp-admin-bar-preview, #wp-admin-bar-archive, #wp-admin-bar-edit) {
+  body.rounded-admin #wpadminbar #wp-toolbar .ab-top-menu > li:is(#wp-admin-bar-view, #wp-admin-bar-preview, #wp-admin-bar-archive, #wp-admin-bar-edit) {
     flex: 0 0 auto;
   }
 
   /* Centered command field. */
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-search {
+  body.rounded-admin #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-search {
     flex: 0 1 440px;
     min-width: 200px;
     margin-inline: auto;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-adminlume-search > .ab-item {
+  body.rounded-admin #wpadminbar #wp-admin-bar-adminlume-search > .ab-item {
     width: 100%;
     padding: 0;
   }
@@ -401,9 +402,9 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
   }
 
   /* Primary action. */
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-new-content > .ab-item,
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-new-content:hover > .ab-item,
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-new-content.hover > .ab-item {
+  body.rounded-admin #wpadminbar #wp-admin-bar-new-content > .ab-item,
+  body.rounded-admin #wpadminbar #wp-admin-bar-new-content:hover > .ab-item,
+  body.rounded-admin #wpadminbar #wp-admin-bar-new-content.hover > .ab-item {
     margin-inline-end: 6px;
     padding-inline: 10px 12px;
     background: var(--ra-chrome-strong);
@@ -411,21 +412,21 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     font-weight: 600;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-new-content:hover > .ab-item {
+  body.rounded-admin #wpadminbar #wp-admin-bar-new-content:hover > .ab-item {
     opacity: .9;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-new-content > .ab-item .ab-label,
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-new-content > .ab-item .ab-icon::before {
+  body.rounded-admin #wpadminbar #wp-admin-bar-new-content > .ab-item .ab-label,
+  body.rounded-admin #wpadminbar #wp-admin-bar-new-content > .ab-item .ab-icon::before {
     color: var(--ra-chrome-bg);
   }
 
   /* Icon buttons: notifications and overflow. */
-  body.rounded-admin:not(.block-editor-page) #wpadminbar :is(#wp-admin-bar-adminlume-notifications, #wp-admin-bar-adminlume-more) {
+  body.rounded-admin #wpadminbar :is(#wp-admin-bar-adminlume-notifications, #wp-admin-bar-adminlume-more) {
     position: relative;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar :is(#wp-admin-bar-adminlume-notifications, #wp-admin-bar-adminlume-more) > .ab-item {
+  body.rounded-admin #wpadminbar :is(#wp-admin-bar-adminlume-notifications, #wp-admin-bar-adminlume-more) > .ab-item {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -472,7 +473,7 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
   }
 
   /* Trailing menus open toward the content so they never cross the viewport edge. */
-  body.rounded-admin:not(.block-editor-page) #wpadminbar :is(#wp-admin-bar-adminlume-notifications, #wp-admin-bar-adminlume-more) > .ab-sub-wrapper {
+  body.rounded-admin #wpadminbar :is(#wp-admin-bar-adminlume-notifications, #wp-admin-bar-adminlume-more) > .ab-sub-wrapper {
     inset-inline-start: auto;
     inset-inline-end: 0;
   }
@@ -530,7 +531,7 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
   }
 
   /* Account: avatar only; the greeting remains available to assistive technology. */
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-my-account > .ab-item {
+  body.rounded-admin #wpadminbar #wp-admin-bar-my-account > .ab-item {
     display: flex;
     align-items: center;
     gap: 0;
@@ -538,11 +539,11 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     font-size: 0;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-my-account > .ab-item .display-name {
+  body.rounded-admin #wpadminbar #wp-admin-bar-my-account > .ab-item .display-name {
     font-size: 0;
   }
 
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-admin-bar-my-account.with-avatar > .ab-item > img.avatar {
+  body.rounded-admin #wpadminbar #wp-admin-bar-my-account.with-avatar > .ab-item > img.avatar {
     width: 28px;
     height: 28px;
     margin: 0;
@@ -553,35 +554,35 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
 
 @media (min-width: 783px) and (max-width: 960px) {
   /* Native auto-fold has no manual collapse control and only an icon rail. */
-  body.rounded-admin.auto-fold:not(.block-editor-page) #wpadminbar #wp-admin-bar-adminlume-site {
+  body.rounded-admin.auto-fold #wpadminbar #wp-admin-bar-adminlume-site {
     display: none;
   }
 }
 
 @media (min-width: 783px) and (max-width: 1180px) {
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-search { flex-basis: 260px; }
-  body.rounded-admin:not(.block-editor-page) #wpadminbar .ra-search-label { font-size: 0; }
-  body.rounded-admin:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-search { min-width: 120px; }
+  body.rounded-admin #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-search { flex-basis: 260px; }
+  body.rounded-admin #wpadminbar .ra-search-label { font-size: 0; }
+  body.rounded-admin #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-search { min-width: 120px; }
 
   /* Context links stay reachable from the palette's Site group. */
-  body.rounded-admin.ra-topbar-ready:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li:is(#wp-admin-bar-view, #wp-admin-bar-preview, #wp-admin-bar-archive, #wp-admin-bar-edit) {
+  body.rounded-admin.ra-topbar-ready #wpadminbar #wp-toolbar .ab-top-menu > li:is(#wp-admin-bar-view, #wp-admin-bar-preview, #wp-admin-bar-archive, #wp-admin-bar-edit) {
     display: none;
   }
 }
 
 @media (min-width: 961px) {
-  body.rounded-admin:not(.block-editor-page) { --ra-crumb-inset: 22px; }
+  body.rounded-admin { --ra-crumb-inset: 22px; }
 }
 
 @media (min-width: 1100px) {
-  body.rounded-admin:not(.block-editor-page) { --ra-crumb-inset: 28px; }
+  body.rounded-admin { --ra-crumb-inset: 28px; }
 }
 
 /* Folded sidebar: menu items sit 8px from the edge, so the collapse button moves
    4px back from the bar padding to share their column; the node stays 4px short
    of the content edge, keeping the breadcrumb aligned with the page title. */
 @media (min-width: 961px) {
-  body.rounded-admin.folded:not(.block-editor-page) #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-site {
+  body.rounded-admin.folded #wpadminbar #wp-toolbar .ab-top-menu > li#wp-admin-bar-adminlume-site {
     width: 40px;
     margin-inline-start: -4px;
   }

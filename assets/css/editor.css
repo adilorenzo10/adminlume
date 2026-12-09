@@ -57,6 +57,26 @@ body.rounded-admin.block-editor-page .editor-header .components-button {
 body.rounded-admin.block-editor-page .editor-header .components-button.is-primary {
   color: var(--ra-accent-text, #fff);
 }
+/* Classic buttons that plugins add to the header (e.g. "Translate page"):
+   the size and shape of the editor's own 32px controls. Height wins over
+   inline styles. */
+body.rounded-admin.block-editor-page .editor-header :is(.button, .button-primary, .button-secondary) {
+  display: inline-flex;
+  align-items: center;
+  height: 32px !important;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1;
+  vertical-align: middle;
+}
+body.rounded-admin.block-editor-page .editor-header a:has(> :is(.button, .button-primary, .button-secondary)) {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  text-decoration: none;
+}
 
 /* Back to the admin: the dark tile used for the site link in the sidebar. */
 body.rounded-admin.block-editor-page .editor-header__back-button {
@@ -87,6 +107,13 @@ body.rounded-admin.block-editor-page .editor-document-bar {
 }
 body.rounded-admin.block-editor-page .editor-document-bar:hover {
   background: #e8e8e8;
+}
+
+/* Text buttons anywhere in the editor, including plugin panels (Yoast uses
+   its own button classes): the 8px shape of Adminlume's buttons. */
+body.rounded-admin.block-editor-page .components-button:is(.is-primary, .is-secondary, .is-tertiary),
+body.rounded-admin.block-editor-page .yst-button {
+  border-radius: 8px;
 }
 
 /* Settings and list view panels, popovers, menus and dialogs. */
@@ -135,5 +162,34 @@ body.rounded-admin.site-editor-php .edit-site-layout__canvas .edit-site-resizabl
 @media (forced-colors: active) {
   body.rounded-admin.block-editor-page .editor-header__back-button .components-button.has-icon {
     border: 1px solid ButtonText;
+  }
+}
+
+/* Workspace header: with full screen off, WordPress places the editor below a
+   fixed 32px toolbar; follow the taller Adminlume header instead. */
+@media (min-width: 783px) {
+  body.rounded-admin.block-editor-page:not(.is-fullscreen-mode) .interface-interface-skeleton {
+    top: var(--wp-admin--admin-bar--height, 48px);
+  }
+}
+
+/* Phones: the native top bar is hidden (mobile.css) and the Adminlume bar
+   floats at the bottom, so the editor starts at the top edge and ends above
+   the bar instead of under it. */
+@media (max-width: 782px) {
+  html.ra-mobile body.rounded-admin.block-editor-page .interface-interface-skeleton {
+    top: env(safe-area-inset-top, 0px);
+    bottom: var(--ra-mobile-bar);
+  }
+  html.ra-mobile body.rounded-admin.block-editor-page .editor-post-publish-panel {
+    top: 0;
+  }
+  /* The classic screens' content spacing does not apply to the editors. */
+  html.ra-mobile body.rounded-admin.block-editor-page #wpbody { padding-top: 0; }
+  html.ra-mobile body.rounded-admin.block-editor-page #wpbody-content { padding-bottom: 0; }
+  html.ra-mobile body.rounded-admin.site-editor-php .edit-site {
+    height: calc(100dvh - var(--ra-mobile-bar));
+    padding-top: env(safe-area-inset-top, 0px);
+    box-sizing: border-box;
   }
 }

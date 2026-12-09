@@ -36,7 +36,7 @@
     }
     const trigger = searchNode.querySelector('.ra-search-trigger');
     const triggerKbd = searchNode.querySelector('.ra-search-kbd');
-    if (window.adminlumePalette?.isMac && triggerKbd) triggerKbd.textContent = '⌘K';
+    if (/Mac|iPhone|iPad/.test(navigator.platform) && triggerKbd) triggerKbd.textContent = '⌘K';
 
     /* Desktop regrouping: native nodes move into Adminlume menus and back. */
     const notifications = byId('adminlume-notifications');
@@ -89,6 +89,16 @@
     const syncGrouping = () => (desktop.matches ? group() : ungroup());
     desktop.addEventListener('change', syncGrouping);
     syncGrouping();
+
+    /* Block editor: the search field opens WordPress's command palette, which
+       knows the editor's own commands; Cmd/Ctrl+K stays with WordPress. */
+    const coreCommands = window.wp?.data;
+    if (body.classList.contains('block-editor-page')) {
+      if (trigger && coreCommands?.dispatch?.('core/commands')?.open) {
+        trigger.addEventListener('click', () => coreCommands.dispatch('core/commands').open());
+      }
+      return;
+    }
 
     /* Command palette (shared module). */
     const shared = window.adminlumePalette;

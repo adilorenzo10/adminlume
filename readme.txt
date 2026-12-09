@@ -27,7 +27,7 @@ Features include:
 * An optional private login address that replaces wp-login.php; visitors who are not signed in get a "page not found" error on wp-login.php and wp-admin.
 * Native WordPress navigation, permissions, and responsive controls.
 * Conditional styles for media dialogs and relevant WooCommerce screens.
-* The block editor and Site Editor keep WordPress's own layout, with your accent color, rounded controls and menus, and a dark back-to-admin button.
+* The block editor and Site Editor get the same workspace header on desktop and the same floating bar on phones as other screens, with your accent color, rounded controls and menus; WordPress keeps its own editor layout and command palette.
 * A front-end bar with the look of the admin phone bar on every screen size: Dashboard, Edit (when the page can be edited), Create, Search, and a Menu with the site, notification, plugin, and account links from the native toolbar, plus a keyboard-accessible hide and show control.
 * Updates delivered through the standard WordPress.org plugin directory.
 * No runtime build step, remote fonts, or tracking.

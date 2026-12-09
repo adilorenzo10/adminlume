@@ -5,12 +5,15 @@
  *   from the native admin menu and toolbar (the top bar is hidden on phones);
  * - admin notices folded behind one disclosure button;
  * - card lists for post types, list-row summaries and a Dashboard summary.
+ * In the block editor only the bar, its sheets and the menu apply.
  * Everything is undone when the viewport returns to the desktop layout.
  */
 (() => {
   const start = () => {
     const body = document.body;
-    if (!body.classList.contains('rounded-admin') || body.classList.contains('block-editor-page')) return;
+    if (!body.classList.contains('rounded-admin')) return;
+    // The block editor gets the bar, sheets and menu; its Search opens WordPress's command palette.
+    const editor = body.classList.contains('block-editor-page');
     const toolbar = document.getElementById('wpadminbar');
     if (!toolbar) return;
 
@@ -152,7 +155,8 @@
       button.addEventListener('click', () => {
         // iOS does not focus tapped buttons; focus it so closing the palette returns here.
         button.focus({ preventScroll: true });
-        window.adminlumeAdminPalette?.open();
+        if (editor) window.wp?.data?.dispatch?.('core/commands')?.open?.();
+        else window.adminlumeAdminPalette?.open();
       });
     }
 

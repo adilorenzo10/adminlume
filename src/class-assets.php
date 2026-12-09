@@ -117,23 +117,30 @@ final class Assets {
 		}
 
 		$screen = get_current_screen();
-		if ( $screen && ! $screen->is_block_editor() ) {
-			wp_enqueue_script(
-				'rounded-admin-sidebar',
-				plugins_url( 'assets/js/sidebar.js', $this->plugin_file ),
-				array(),
-				self::version( dirname( $this->plugin_file ) . '/assets/js/sidebar.js' ),
-				true
-			);
-			self::register_palette( $this->plugin_file );
+		$editor = $screen && $screen->is_block_editor();
+		if ( $screen ) {
+			$topbar_deps = array();
+			if ( ! $editor ) {
+				// Classic screens: independent sidebar scrolling and Adminlume's own palette.
+				// The block editor keeps WordPress's command palette for its search field.
+				wp_enqueue_script(
+					'rounded-admin-sidebar',
+					plugins_url( 'assets/js/sidebar.js', $this->plugin_file ),
+					array(),
+					self::version( dirname( $this->plugin_file ) . '/assets/js/sidebar.js' ),
+					true
+				);
+				self::register_palette( $this->plugin_file );
+				wp_enqueue_style( 'adminlume-palette' );
+				$topbar_deps = array( 'adminlume-palette' );
+			}
 			wp_enqueue_script(
 				'rounded-admin-topbar',
 				plugins_url( 'assets/js/topbar.js', $this->plugin_file ),
-				array( 'adminlume-palette' ),
+				$topbar_deps,
 				self::version( dirname( $this->plugin_file ) . '/assets/js/topbar.js' ),
 				true
 			);
-			wp_enqueue_style( 'adminlume-palette' );
 			wp_enqueue_script(
 				'adminlume-mobile',
 				plugins_url( 'assets/js/mobile.js', $this->plugin_file ),
@@ -166,11 +173,11 @@ final class Assets {
 		$this->style( 'rounded-admin-toolbar', 'toolbar.css', array( 'admin-bar' ) );
 		$this->style( 'rounded-admin', 'admin.css', array( 'rounded-admin-toolbar' ) );
 		$this->add_preferences_styles( 'rounded-admin' );
-		if ( $screen && ! $screen->is_block_editor() ) {
+		if ( $screen ) {
 			$this->style( 'adminlume-mobile', 'mobile.css', array( 'rounded-admin' ) );
 		}
-		if ( $screen && $screen->is_block_editor() ) {
-			$this->style( 'adminlume-editor', 'editor.css', array( 'rounded-admin' ) );
+		if ( $editor ) {
+			$this->style( 'adminlume-editor', 'editor.css', array( 'rounded-admin', 'adminlume-mobile' ) );
 			wp_add_inline_style( 'adminlume-editor', 'body.rounded-admin{' . esc_html( safecss_filter_attr( self::editor_variables() ) ) . '}' );
 		}
 		if ( wp_style_is( 'media-views', 'enqueued' ) ) {
