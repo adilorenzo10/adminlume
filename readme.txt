@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.10.0
+Stable tag: 0.10.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -115,6 +115,13 @@ The software is distributed without warranty. See LICENSE for the complete licen
 The software license grants no separate trademark license. Independent forks must not be misleadingly presented as official Dilorsoft releases. See TRADEMARKS.txt in the release package; that policy does not add restrictions to GPL rights or assert trademark registration.
 
 == Changelog ==
+
+= 0.10.1 =
+
+* The block editor and Site Editor show the same workspace header as other admin screens on desktop; its search opens WordPress's command palette.
+* On phones, the block editor and Site Editor show the Adminlume floating bar, its sheets and the menu panel, and the editor ends above the bar.
+* Buttons in the editors, including those added by other plugins, use Adminlume's shape and colors.
+* Sidebar menu icons are centered with their labels, and breadcrumb links line up with the current page.
 
 = 0.10.0 =
 
@@ -234,6 +241,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.10.1 =
+
+The block editor gets the Adminlume header on desktop and the floating bar on phones, editor buttons match Adminlume, and sidebar icons are aligned. Personal preferences are retained.
 
 = 0.10.0 =
 
