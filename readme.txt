@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.10.2
+Stable tag: 0.10.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -117,6 +117,10 @@ The software is distributed without warranty. See LICENSE for the complete licen
 The software license grants no separate trademark license. Independent forks must not be misleadingly presented as official Dilorsoft releases. See TRADEMARKS.txt in the release package; that policy does not add restrictions to GPL rights or assert trademark registration.
 
 == Changelog ==
+
+= 0.10.3 =
+
+* The plus icon in the desktop toolbar's New button is visible again on WordPress 7.2, instead of blending into the button.
 
 = 0.10.2 =
 
@@ -247,6 +251,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.10.3 =
+
+Fixes the nearly invisible plus icon on the toolbar New button. Personal preferences are retained.
 
 = 0.10.2 =
 
