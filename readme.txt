@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.9.0
+Stable tag: 0.9.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -115,6 +115,10 @@ The software license grants no separate trademark license. Independent forks mus
 
 == Changelog ==
 
+= 0.9.1 =
+
+* Keep Adminlume active on MailPoet screens: MailPoet removed the styles and scripts of other plugins there, so the admin returned to the native look.
+
 = 0.9.0 =
 
 * Rebuild the front-end admin bar to match the phone bar in the admin: Dashboard, Edit, Create, Search and a Menu sheet with site links, notifications, other plugins' tools and your account, on desktop and phones.
@@ -224,6 +228,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.9.1 =
+
+Keeps Adminlume active on MailPoet screens.
 
 = 0.9.0 =
 
