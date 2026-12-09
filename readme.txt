@@ -94,8 +94,12 @@ No. Native WordPress surfaces are the primary target. The block editor retains i
 2. The command palette (Cmd+K / Ctrl+K) searching admin screens, New actions, and tools that are already on the page.
 3. On phones: a floating bottom bar, folded notices, and a "Needs attention" summary on the Dashboard.
 4. The full-screen phone menu, built from the native admin menu with the current section open and counts visible.
-5. Phone list tables show key details under each title without expanding the row: dates and status for pages and posts; image, price, stock, and SKU for products; total and status for orders.
-6. Personal preferences: enable Adminlume for your account, pick sidebar and accent colors, panel radius, and the WooCommerce app banner.
+5. On phones, Pages, Posts, and Products become a list of cards with key details and state pills; status filters, search, Filters, and Select sit above the list.
+6. The ⋯ button on a card opens its actions in a sheet: Edit, Quick Edit, View, and Trash last.
+7. Personal preferences: enable Adminlume for your account, pick sidebar and accent colors, panel radius, and the WooCommerce app banner.
+8. Site settings for administrators: the login screen design and an optional custom login address that replaces wp-login.php.
+9. The redesigned login screen on desktop, with the site icon and name.
+10. The login screen on a phone: full-width fields and a large Log In button.
 
 == Copyright and License ==
 
