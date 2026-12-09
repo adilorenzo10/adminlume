@@ -360,6 +360,12 @@ try {
 	$check( str_starts_with( $login->filter_redirect( 'wp-login.php?checkemail=confirm' ), $new_login ), 'relative redirects to wp-login.php use the custom address' );
 	$check( home_url( '/?next=wp-login.php' ) === $login->filter_redirect( home_url( '/?next=wp-login.php' ) ) && admin_url() === $login->filter_url( admin_url() ), 'other URLs are left unchanged' );
 	delete_option( Login::OPTION );
+	// MailPoet joins its allowlist into one '!'-delimited regex and dequeues admin assets that do not match.
+	foreach ( array( 'style' => 'assets/css/admin.css', 'script' => 'assets/js/sidebar.js' ) as $type => $asset ) {
+		$allowed = apply_filters( 'mailpoet_conflict_resolver_whitelist_' . $type, array( 'mailpoet', '^/wp-admin' ) );
+		$pattern = '!' . implode( '|', $allowed ) . '!i';
+		$check( 1 === preg_match( $pattern, plugins_url( $asset, WP_PLUGIN_DIR . '/adminlume/adminlume.php' ) ) && 0 === preg_match( $pattern, plugins_url( 'other-plugin/style.css' ) ), 'MailPoet screens keep Adminlume ' . $type . 's and still filter other plugins' );
+	}
 	WP_CLI::success( $checks . ' Adminlume integration checks passed.' );
 } finally {
 	if ( null === $previous_site ) delete_option( Login::OPTION );

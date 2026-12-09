@@ -30,6 +30,23 @@ final class Assets {
 		add_action( 'wp_enqueue_media', array( $this, 'enqueue_media' ) );
 		add_action( 'admin_head', array( $this, 'remove_woocommerce_smart_banner' ), 1 );
 		add_filter( 'get_user_metadata', array( $this, 'dismiss_woocommerce_app_banner' ), 10, 3 );
+		add_filter( 'mailpoet_conflict_resolver_whitelist_style', array( $this, 'allow_in_mailpoet' ) );
+		add_filter( 'mailpoet_conflict_resolver_whitelist_script', array( $this, 'allow_in_mailpoet' ) );
+	}
+
+	/**
+	 * Keep Adminlume's assets on MailPoet screens. MailPoet dequeues every admin
+	 * style and script whose URL does not match its allowlist of regex patterns.
+	 *
+	 * @param mixed $patterns Allowed asset URL patterns.
+	 * @return mixed The patterns plus this plugin's assets folder.
+	 */
+	public function allow_in_mailpoet( mixed $patterns ): mixed {
+		$path = wp_parse_url( plugins_url( 'assets/', $this->plugin_file ), PHP_URL_PATH );
+		if ( is_array( $patterns ) && is_string( $path ) && '' !== $path ) {
+			$patterns[] = preg_quote( $path, '!' );
+		}
+		return $patterns;
 	}
 
 	/**
