@@ -1,6 +1,6 @@
 # Adminlume
 
-A lightweight WordPress admin interface and front-end toolbar dock by **Dilorsoft**, formerly known as Rounded Admin.
+A lightweight WordPress admin interface and front-end toolbar by **Dilorsoft**, formerly known as Rounded Admin.
 
 Adminlume adds a dark sidebar, rounded panels, and compact controls without requiring WooCommerce, a particular theme, or site-specific code. It changes presentation, not roles, capabilities, menu order, or store data.
 
@@ -36,7 +36,7 @@ The interface uses English source strings and supports community translations th
 | Accent color | `#303030` | Controls the admin accent independently of the sidebar background. Black or white button text is selected using relative luminance. |
 | Panel corner radius | `16px` | Accepts `8px`, `12px`, or `16px`. |
 
-The front-end dock retains its own dark presentation. Disabling the personal preference or deactivating the plugin restores the native interface. Deactivation retains user preferences for later reactivation. The plugin currently has no uninstall cleanup routine; do not assume deletion removes stored preferences.
+The front-end bar follows the personal sidebar color. Disabling the personal preference or deactivating the plugin restores the native interface. Deactivation retains user preferences for later reactivation. The plugin currently has no uninstall cleanup routine; do not assume deletion removes stored preferences.
 
 ## Site settings
 
@@ -76,21 +76,19 @@ Automatic installation remains controlled by WordPress and site policies. GitHub
 - The command palette (`Cmd+K` / `Ctrl+K`, or a click on the command field) searches admin screens, submenu items, New actions, notification and plugin tools, site links, and account links that are already in the page. It does not query posts, products, orders, or the database. It follows the ARIA combobox pattern, traps focus, restores focus on close, and can hand off to the WordPress command palette when one is available.
 - On phones (782px and narrower), classic admin screens gain a floating bottom navigation bar, applied before the page first renders so the desktop layout never flashes: Dashboard, Create (the native New links in a sheet), Search (the command palette, full screen), Notifications (pending updates and comments in a sheet), and Menu (a full-screen panel built from the native admin menu: sections expand in place, the current one is open, and counts stay visible; it also lists the site links, toolbar items from other plugins, and the account links). The native top bar is hidden on phones, since everything it offered is in the bar or the menu. WooCommerce's invitations to install its mobile app (the Android banner and the iOS Smart App Banner) are hidden by default; a personal preference shows them again. Page-level notices fold behind one "N notices" button, while success messages stay visible. Screen Options and Help move into the palette, the primary save button on settings pages stays above the bar, and tab rows and enhanced selects no longer make screens scroll sideways. Posts, Pages, Products and other content types become a list of cards: thumbnail, a two-line title, key details (price, stock and SKU, or the date) and state pills such as Draft. Tapping a card opens the editor; a ⋯ button opens the native row actions (Edit, Quick Edit, View, Trash last and in red) in a sheet. Status filters are a scrollable row of pills, search is a single field with an icon, Filters reveals the filter controls WordPress hides on phones, and Select turns on round checkboxes, Select all, and a floating bulk-action bar. Other list tables (orders, users) show key details under each title without expanding the row. On the Dashboard, a short "Needs attention" list links to orders to fulfil, comments awaiting moderation, draft posts and available updates, limited to what the user may act on. Everything is built from native controls and returns to the desktop layout above 782px.
 - The block editor and the native mobile toolbar keep WordPress's own geometry and command palette. Native mobile toolbar dimensions and primary touch targets of at least 44px are preserved where styled.
-- The WordPress logo and site-name nodes are removed from the admin toolbar only for opted-in users. Both remain available in the front-end dock. The account menu adds a link to personal Adminlume preferences before Log Out.
+- The WordPress logo and site-name nodes are removed from the admin toolbar only for opted-in users. Both remain available in the front-end bar's Menu. The account menu adds a link to personal Adminlume preferences before Log Out.
 - Native menu separators are visually hidden without changing item order or permissions.
 
-### Front-end dock
+### Front-end bar
 
-- The original translucent charcoal dock, centered 20px above the viewport bottom, with rounded corners, blur, a subtle border, and individually rounded controls.
-- Separate WordPress, site-name, Live status (when available), and Dashboard actions on desktop, alongside native customization, comments, New, edit, and account links.
-- Native edit labels and destinations remain unchanged; the edit action retains its original orange accent. The account greeting and name remain visible on desktop and become compact on smaller screens.
-- Secondary and third-party actions remain available in More. The compact layout also groups customization, comments, New, Dashboard, and status without duplicating their original nodes.
-- The original labeled Hide control and 44px reopen button preserve focus and saved visibility preferences. Animation lasts 180ms and respects reduced motion.
-- Upward-opening menus retain keyboard navigation and viewport positioning. The plugin does not automatically hide the dock when a site control receives focus.
-- A Search button and `Cmd+K` / `Ctrl+K` open the same command palette as the admin: New actions, dock actions, admin screens from the user's last admin visit, plugin tools, account links, and site search.
-- The dock slides away at the very end of a page so the footer stays visible, and returns when scrolling up or focusing it. Comments appear only when something awaits moderation. Touch screens get 44px controls, and the WordPress logo and site name move into More when a small phone has no room.
-- No reserved toolbar space at the top of the page and no intentional changes to the public header or content.
-- No skin assets for anonymous visitors, opted-out users, or users whose native toolbar is hidden.
+- A floating bottom bar with the same look as the phone bar in the admin, on every screen size: centered on desktop, full width on phones. It uses the personal sidebar color.
+- Dashboard, Edit (only when WordPress offers an edit link for the page; the full native label is kept for assistive technology), Create (the native New submenu in a sheet), Search, and Menu.
+- Menu opens a sheet with the site links, Customize, pending updates and comments, actions from other plugins (each submenu folded behind its own button), the account links with Adminlume preferences and Log Out, and Hide admin toolbar. The account picture replaces the Menu icon, with a badge for pending updates and comments.
+- The bar is built from the links of the native toolbar, which stays in the page, hidden. Changes to core toolbar markup, such as the SVG icons in WordPress 7.2, do not affect its layout. Plugin actions without a real address click the original link, so their own handlers run.
+- Hide and the 44px show button keep focus and the saved preference. The bar slides away at the very end of a page so the footer stays visible, and returns when scrolling up or focusing it.
+- A Search button and `Cmd+K` / `Ctrl+K` open the same command palette as the admin: New actions, toolbar links, admin screens from the user's last admin visit, plugin tools, account links, and site search.
+- The page is marked in the document head, so the native top toolbar never flashes and no space is reserved at the top. Without JavaScript the native toolbar is shown unchanged.
+- No assets for anonymous visitors, opted-out users, or users whose native toolbar is hidden.
 
 ## Compatibility and accessibility
 

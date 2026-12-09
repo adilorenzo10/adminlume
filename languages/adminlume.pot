@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Adminlume 0.7.1\n"
-"Report-Msgid-Bugs-To: https://github.com/adilorenzo10/adminlume/issues\n"
+"Project-Id-Version: Adminlume 0.8.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/adminlume\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T15:13:40+00:00\n"
+"POT-Creation-Date: 2026-12-09T12:14:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: adminlume\n"
@@ -79,6 +79,7 @@ msgstr ""
 
 #: src/class-assets.php:194
 #: src/class-assets.php:243
+#: src/class-frontendtoolbar.php:79
 msgid "Create"
 msgstr ""
 
@@ -92,11 +93,13 @@ msgstr ""
 
 #: src/class-assets.php:197
 #: src/class-assets.php:249
+#: src/class-frontendtoolbar.php:83
 msgid "Site"
 msgstr ""
 
 #: src/class-assets.php:198
 #: src/class-assets.php:252
+#: src/class-frontendtoolbar.php:86
 msgid "Account"
 msgstr ""
 
@@ -122,16 +125,19 @@ msgstr ""
 
 #: src/class-assets.php:241
 #: src/class-chrome.php:326
-#: src/class-frontendtoolbar.php:129
+#: src/class-frontendtoolbar.php:77
+#: src/class-frontendtoolbar.php:142
 msgid "Dashboard"
 msgstr ""
 
 #: src/class-assets.php:244
-#: src/class-frontendtoolbar.php:137
+#: src/class-frontendtoolbar.php:80
+#: src/class-frontendtoolbar.php:150
 msgid "Search"
 msgstr ""
 
 #: src/class-assets.php:245
+#: src/class-frontendtoolbar.php:84
 msgid "Notifications"
 msgstr ""
 
@@ -141,10 +147,12 @@ msgid "No notifications"
 msgstr ""
 
 #: src/class-assets.php:247
+#: src/class-frontendtoolbar.php:81
 msgid "Menu"
 msgstr ""
 
 #: src/class-assets.php:248
+#: src/class-frontendtoolbar.php:82
 msgid "Close"
 msgstr ""
 
@@ -156,6 +164,7 @@ msgstr ""
 
 #: src/class-assets.php:251
 #: src/class-chrome.php:262
+#: src/class-frontendtoolbar.php:85
 msgid "From other plugins"
 msgstr ""
 
@@ -239,7 +248,7 @@ msgid "More tools"
 msgstr ""
 
 #: src/class-chrome.php:277
-#: src/class-frontendtoolbar.php:158
+#: src/class-frontendtoolbar.php:171
 msgid "Adminlume preferences"
 msgstr ""
 
@@ -254,7 +263,6 @@ msgid "All updates"
 msgstr ""
 
 #: src/class-chrome.php:324
-#: src/class-frontendtoolbar.php:72
 msgid "Comments"
 msgstr ""
 
@@ -270,24 +278,25 @@ msgstr ""
 msgid "Local"
 msgstr ""
 
-#: src/class-frontendtoolbar.php:71
-msgid "More actions"
+#: src/class-frontendtoolbar.php:76
+msgid "Admin toolbar"
 msgstr ""
 
-#: src/class-frontendtoolbar.php:73
+#: src/class-frontendtoolbar.php:78
+msgctxt "front-end bar: edit the current page"
+msgid "Edit"
+msgstr ""
+
+#: src/class-frontendtoolbar.php:87
 msgid "Hide admin toolbar"
 msgstr ""
 
-#: src/class-frontendtoolbar.php:74
-msgid "Hide"
-msgstr ""
-
-#: src/class-frontendtoolbar.php:75
+#: src/class-frontendtoolbar.php:88
 msgid "Show admin toolbar"
 msgstr ""
 
 #. translators: %s: Text typed into the command palette.
-#: src/class-frontendtoolbar.php:81
+#: src/class-frontendtoolbar.php:94
 #, php-format
 msgid "Search the site for “%s”"
 msgstr ""

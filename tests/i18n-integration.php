@@ -56,10 +56,10 @@ try {
 	$GLOBALS['show_admin_bar'] = true;
 	$plugin_file = WP_PLUGIN_DIR . '/adminlume/adminlume.php';
 	$check( ! is_dir( dirname( $plugin_file ) . '/languages' ), 'installed directory edition bundles no translation catalogs' );
-	$english = array( 'Enable Adminlume for me', 'Search screens, actions and tools…', 'Hide admin toolbar', 'Hide', 'Dashboard', 'Visit site: ', 'Medium' );
+	$english = array( 'Enable Adminlume for me', 'Search screens, actions and tools…', 'Hide admin toolbar', 'Edit', 'Dashboard', 'Visit site: ', 'Medium' );
 	foreach ( array(
 		'en_US' => $english,
-		'it_IT' => $has_language_pack ? array( 'Abilita Adminlume per me', 'Cerca schermate, azioni e strumenti…', 'Nascondi barra amministrativa', 'Nascondi', 'Bacheca', 'Visita il sito: ', 'Medio' ) : $english,
+		'it_IT' => $has_language_pack ? array( 'Abilita Adminlume per me', 'Cerca schermate, azioni e strumenti…', 'Nascondi barra amministrativa', 'Modifica', 'Bacheca', 'Visita il sito: ', 'Medio' ) : $english,
 	) as $locale => $expected ) {
 		$switched = switch_to_locale( $locale );
 		if ( $switched ) ++$switches;
@@ -82,7 +82,7 @@ try {
 		$frontend = new FrontendToolbar( $plugin_file );
 		$frontend->enqueue();
 		$dock = $script_labels( 'rounded-admin-frontend-toolbar', 'roundedAdminDock' );
-		$check( $expected[2] === $dock['hide'] && $expected[3] === $dock['hideLabel'], 'dock JavaScript and accessible labels are translated in ' . $locale );
+		$check( $expected[2] === $dock['hide'] && $expected[3] === $dock['edit'] && $expected[4] === $dock['dashboard'], 'dock JavaScript and accessible labels are translated in ' . $locale );
 		$check( 'rounded-admin-dock-' . get_current_blog_id() . '-' . $user_id === $dock['storageKey'], 'localization does not change saved visibility keys' );
 		$bar = new WP_Admin_Bar();
 		$frontend->nodes( $bar );

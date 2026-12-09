@@ -1,364 +1,373 @@
-/* Adminlume standalone asset: no theme build or external dependencies. */
+/*
+ * Adminlume front-end bar: a floating bottom bar with the same look and
+ * behaviour as the phone bar in wp-admin. It reads links from the native
+ * toolbar (which stays in the page, hidden) instead of restyling its markup,
+ * so changes to core toolbar markup cannot break the layout. Without
+ * JavaScript the native toolbar is shown unchanged.
+ */
 (() => {
-const init = () => {
-  const bar = document.getElementById('wpadminbar');
-  if (!bar || !document.body.classList.contains('nzm-frontend-toolbar') || bar.dataset.nzmDockInitialized) return;
-  const root = bar.querySelector('#wp-admin-bar-root-default');
-  const groups = [...bar.querySelectorAll('#wp-toolbar > .ab-top-menu')];
-  if (!root) return;
-  bar.dataset.nzmDockInitialized = 'true';
-  const timers = new Map();
-  const records = new Map();
-  let suppressFocus = false;
-  let frame = 0;
-  let layoutWidth = -1;
-  let structureDirty = true;
-  let visibilityAnimation = null;
+  const init = () => {
+    const body = document.body;
+    const native = document.getElementById('wpadminbar');
+    if (!native || !body.classList.contains('nzm-frontend-toolbar') || document.getElementById('ra-front-bar')) return;
 
-  const comments = bar.querySelector('#wp-admin-bar-comments > .ab-item');
-  if (comments) {
-    const label = document.createElement('span');
-    label.className = 'nzm-dock-label';
-    label.textContent = window.roundedAdminDock?.comments || 'Comments';
-    comments.querySelector('.ab-label')?.before(label);
-  }
-  const account = bar.querySelector('#wp-admin-bar-my-account > .ab-item');
-  if (account) [...account.childNodes].forEach(node => {
-    if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) return;
-    const greeting = document.createElement('span');
-    greeting.className = 'nzm-account-greeting';
-    node.before(greeting);
-    greeting.append(node);
-  });
-  const more = document.createElement('li');
-  more.id = 'wp-admin-bar-nzm-toolbar-more';
-  more.className = 'menupop';
-  const toggle = document.createElement('a');
-  toggle.href = '#';
-  toggle.className = 'ab-item';
-  toggle.setAttribute('role', 'menuitem');
-  toggle.setAttribute('aria-haspopup', 'true');
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-label', window.roundedAdminDock?.more || 'More actions');
-  const glyph = document.createElement('span');
-  glyph.className = 'ab-icon dashicons-before dashicons-ellipsis';
-  glyph.setAttribute('aria-hidden', 'true');
-  const title = document.createElement('span');
-  title.className = 'nzm-more-label';
-  title.textContent = toggle.getAttribute('aria-label');
-  toggle.append(glyph, title);
-  const wrapper = document.createElement('div');
-  wrapper.className = 'ab-sub-wrapper';
-  const overflow = document.createElement('ul');
-  overflow.id = 'nzm-toolbar-overflow';
-  overflow.className = 'ab-submenu';
-  overflow.setAttribute('role', 'menu');
-  wrapper.append(overflow);
-  more.append(toggle, wrapper);
-  root.append(more);
-
-  // Keep visibility controls outside the native groups and responsive overflow.
-  const hide = document.createElement('button');
-  hide.type = 'button';
-  hide.id = 'ra-dock-hide';
-  hide.className = 'ra-dock-visibility';
-  hide.setAttribute('aria-label', window.roundedAdminDock?.hide || 'Hide admin toolbar');
-  hide.title = hide.getAttribute('aria-label');
-  const visibilityIcon = hidden => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${hidden ? '<path d="m3 3 18 18 M10.6 10.6a2 2 0 0 0 2.8 2.8 M9.8 5.2A11 11 0 0 1 12 5c6 0 10 7 10 7a19 19 0 0 1-3.2 3.8 M6.2 6.2A22 22 0 0 0 2 12s4 7 10 7a11 11 0 0 0 5.8-1.8"/>' : '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'}</svg>`;
-  hide.innerHTML = visibilityIcon(true);
-  const hideLabel = document.createElement('span');
-  hideLabel.className = 'ra-dock-hide-label';
-  hideLabel.textContent = window.roundedAdminDock?.hideLabel || 'Hide';
-  hide.append(hideLabel);
-  bar.querySelector('#wp-toolbar').append(hide);
-  const show = document.createElement('button');
-  show.type = 'button';
-  show.id = 'ra-dock-show';
-  show.className = 'ra-dock-visibility';
-  show.setAttribute('aria-label', window.roundedAdminDock?.show || 'Show admin toolbar');
-  show.title = show.getAttribute('aria-label');
-  show.setAttribute('aria-controls', 'wpadminbar');
-  show.setAttribute('aria-expanded', 'true');
-  show.innerHTML = visibilityIcon(false);
-  show.hidden = true;
-  document.body.append(show);
-
-  const trigger = item => item.querySelector(':scope > .ab-item');
-  const panel = item => item.querySelector(':scope > .ab-sub-wrapper');
-  const close = item => {
-    item.classList.remove('nzm-open', 'hover');
-    trigger(item)?.setAttribute('aria-expanded', 'false');
-    item.querySelectorAll('.nzm-open').forEach(close);
-    clearTimeout(timers.get(item));
-  };
-  const position = item => {
-    const popup = panel(item);
-    const anchor = trigger(item);
-    if (!popup || !anchor) return;
-    const available = Math.max(60, bar.getBoundingClientRect().top - 18);
-    popup.style.setProperty('--nzm-menu-max-height', `${available}px`);
-    const bounds = anchor.getBoundingClientRect();
-    const width = popup.getBoundingClientRect().width;
-    const height = popup.getBoundingClientRect().height;
-    const left = Math.max(8, Math.min(bounds.left, innerWidth - width - 8));
-    const top = Math.max(8, bounds.top - height - 10);
-    popup.style.setProperty('--nzm-menu-left', `${left}px`);
-    popup.style.setProperty('--nzm-menu-top', `${top}px`);
-  };
-  const open = item => {
-    if (!panel(item)) return;
-    clearTimeout(timers.get(item));
-    for (const sibling of item.parentElement.children) if (sibling !== item && sibling.classList.contains('nzm-open')) close(sibling);
-    item.classList.add('nzm-open');
-    trigger(item)?.setAttribute('aria-expanded', 'true');
-    position(item);
-  };
-  const observer = new MutationObserver(() => { structureDirty = true; schedule(); });
-  const observe = () => groups.forEach(group => observer.observe(group, { childList: true }));
-  const keep = new Set(['wp-admin-bar-wp-logo', 'wp-admin-bar-site-name', 'wp-admin-bar-adminlume-dock-search', 'wp-admin-bar-edit', 'wp-admin-bar-my-account']);
-  const desktopKeep = new Set([...keep, 'wp-admin-bar-woocommerce-site-visibility-badge', 'wp-admin-bar-nzm-toolbar-dashboard', 'wp-admin-bar-customize', 'wp-admin-bar-comments', 'wp-admin-bar-new-content']);
-  const layout = () => {
-    frame = 0;
-    if (bar.hidden || bar.inert) return;
-    if (innerWidth === layoutWidth && !structureDirty) {
-      bar.querySelectorAll('.nzm-open').forEach(position);
-      return;
-    }
-    layoutWidth = innerWidth;
-    structureDirty = false;
-    observer.disconnect();
-    const active = bar.contains(document.activeElement) ? document.activeElement : null;
-    groups.forEach(group => [...group.children].forEach(node => {
-      if (node !== more && !records.has(node)) records.set(node, group);
-    }));
-    bar.querySelectorAll('.nzm-open').forEach(close);
-    records.forEach((group, node) => {
-      if (!node.isConnected) { records.delete(node); return; }
-      if (group === root) root.insertBefore(node, more);
-      else group.append(node);
-    });
-    bar.classList.remove('nzm-dock-compact');
-    bar.classList.remove('nzm-has-overflow');
-    const compact = innerWidth <= 1100 || bar.scrollWidth > bar.clientWidth + 1;
-    if (compact) {
-      bar.classList.add('nzm-dock-compact');
-    }
-    records.forEach((group, node) => { if (!(compact ? keep : desktopKeep).has(node.id)) overflow.append(node); });
-    // Very narrow screens: demote low-priority kept nodes until the dock fits.
-    // The palette button, edit action, account and visibility control stay.
-    if (compact) {
-      // Flex groups shrink and let their items overflow into each other, so
-      // compare each group's content width with its box.
-      const fits = () => groups.every(group => group.scrollWidth <= group.clientWidth + 1) && bar.scrollWidth <= bar.clientWidth + 1;
-      bar.classList.toggle('nzm-has-overflow', overflow.children.length > 0);
-      for (const id of ['wp-admin-bar-wp-logo', 'wp-admin-bar-site-name']) {
-        if (fits()) break;
-        const node = bar.querySelector(`#${id}`);
-        if (node && records.has(node)) {
-          overflow.prepend(node);
-          bar.classList.add('nzm-has-overflow');
-        }
-      }
-    }
-    bar.classList.toggle('nzm-has-overflow', overflow.children.length > 0);
-    bar.querySelectorAll('.menupop').forEach(item => {
-      if (panel(item)) {
-        trigger(item)?.setAttribute('aria-haspopup', 'true');
-        trigger(item)?.setAttribute('aria-expanded', 'false');
-      }
-    });
-    if (active?.isConnected) {
-      if (overflow.contains(active)) open(more);
-      suppressFocus = true;
-      active.focus({ preventScroll: true });
-      suppressFocus = false;
-    }
-    observe();
-  };
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(layout); };
-  const setHidden = (hidden, focus = true) => {
-    visibilityAnimation?.cancel();
-    visibilityAnimation = null;
-    bar.querySelectorAll('.nzm-open').forEach(close);
-    const animate = focus && typeof bar.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    bar.hidden = hidden && !animate;
-    bar.inert = hidden;
-    show.hidden = !hidden;
-    show.setAttribute('aria-expanded', String(!hidden));
-    if (!hidden) { structureDirty = true; layout(); }
-    if (focus) (hidden ? show : hide).focus({ preventScroll: true });
-    if (animate) {
-      const visible = { opacity: 1, transform: 'translateY(0) scale(1)' };
-      const collapsed = { opacity: 0, transform: 'translateY(12px) scale(.98)' };
-      const animation = bar.animate(hidden ? [visible, collapsed] : [collapsed, visible], { duration: 180, easing: 'ease-out' });
-      visibilityAnimation = animation;
-      animation.finished.then(() => {
-        if (visibilityAnimation !== animation) return;
-        bar.hidden = hidden;
-        visibilityAnimation = null;
-      }).catch(() => { /* A quick reopen cancels the previous animation. */ });
-    }
-    try {
-      if (window.roundedAdminDock?.storageKey) localStorage.setItem(window.roundedAdminDock.storageKey, hidden ? 'hidden' : 'visible');
-    } catch (_) { /* Storage may be disabled; controls still work. */ }
-  };
-  hide.addEventListener('click', () => setHidden(true));
-  show.addEventListener('click', () => setHidden(false));
-  toggle.addEventListener('click', event => {
-    event.preventDefault();
-    if (more.classList.contains('nzm-open')) close(more);
-    else open(more);
-  });
-  bar.addEventListener('pointerover', event => {
-    const item = event.target.closest('.menupop');
-    if (item === more) { clearTimeout(timers.get(more)); return; }
-    if (item && event.pointerType !== 'touch') open(item);
-  });
-  bar.addEventListener('pointerout', event => {
-    const item = event.target.closest('.menupop');
-    if (item && !item.contains(event.relatedTarget)) {
-      timers.set(item, setTimeout(() => { if (!item.contains(document.activeElement)) close(item); }, 220));
-    }
-  });
-  bar.addEventListener('focusin', event => {
-    if (suppressFocus) return;
-    const item = event.target.closest('.menupop');
-    if (item && item !== more && event.target === trigger(item)) open(item);
-  });
-  bar.addEventListener('focusout', () => setTimeout(() => {
-    bar.querySelectorAll('.nzm-open').forEach(item => { if (!item.contains(document.activeElement)) close(item); });
-  }, 0));
-  bar.addEventListener('keydown', event => {
-    const item = event.target.closest('.menupop');
-    const currentPanel = event.target.closest('.ab-sub-wrapper');
-    const links = popup => [...popup.querySelectorAll('a.ab-item[href], button')].filter(el => el.closest('.ab-sub-wrapper') === popup && el.getClientRects().length);
-    if (event.key === 'Escape' || (event.key === 'ArrowLeft' && currentPanel)) {
-      const owner = currentPanel?.parentElement || item;
-      if (!owner) return;
-      event.preventDefault(); event.stopPropagation();
-      close(owner);
-      suppressFocus = true; trigger(owner)?.focus(); suppressFocus = false;
-    } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && item && event.target === trigger(item)) {
-      event.preventDefault(); open(item);
-      const entries = links(panel(item));
-      (event.key === 'ArrowUp' ? entries.at(-1) : entries[0])?.focus();
-    } else if (currentPanel && ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
-      event.preventDefault();
-      const entries = links(currentPanel);
-      const index = entries.indexOf(document.activeElement);
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? entries.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length;
-      entries[next]?.focus();
-    } else if (event.key === 'ArrowRight' && item && event.target === trigger(item)) {
-      event.preventDefault(); open(item); links(panel(item))[0]?.focus();
-    }
-  });
-  document.addEventListener('pointerdown', event => {
-    if (!bar.contains(event.target)) bar.querySelectorAll('.nzm-open').forEach(close);
-  });
-  window.addEventListener('resize', schedule, { passive: true });
-  window.visualViewport?.addEventListener('resize', schedule, { passive: true });
-  document.fonts?.ready.then(schedule);
-  /* Command palette: dock links, the cached admin menu, and site search. */
-  const shared = window.adminlumePalette;
-  const dock = window.roundedAdminDock || {};
-  const searchNode = bar.querySelector('#wp-admin-bar-adminlume-dock-search');
-  const searchButton = searchNode?.querySelector('.ra-dock-search');
-  // The node holds a real button; its wrapper is not a menu item.
-  searchNode?.querySelector(':scope > .ab-item')?.removeAttribute('role');
-  if (shared?.isMac) {
-    const kbd = searchNode?.querySelector('.ra-dock-search-kbd');
-    if (kbd) kbd.textContent = '⌘K';
-  }
-  if (shared && searchButton) {
-    const { cleanText, usable } = shared;
     const strings = Object.assign({
-      title: 'Command palette',
-      placeholder: 'Search screens, actions and tools…',
-      results: 'Results',
-      empty: 'No results for “%s”',
-      count: '%d results',
-      countOne: '1 result',
+      nav: 'Admin toolbar',
+      dashboard: 'Dashboard',
+      edit: 'Edit',
       create: 'Create',
-      navigate: 'Go to',
-      tools: 'Tools',
+      search: 'Search',
+      menu: 'Menu',
+      close: 'Close',
       site: 'Site',
+      notifications: 'Notifications',
+      otherTools: 'From other plugins',
       account: 'Account',
-      move: 'to navigate',
-      open: 'to open',
-      close: 'to close',
-      searchSite: 'Search the site for “%s”'
-    }, dock.palette || {});
-    const menu = Array.isArray(dock.menu) ? dock.menu : [];
-    const native = new Set(['wp-admin-bar-site-name', 'wp-admin-bar-edit', 'wp-admin-bar-customize', 'wp-admin-bar-comments', 'wp-admin-bar-nzm-toolbar-dashboard']);
-    const skip = new Set(['wp-admin-bar-wp-logo', 'wp-admin-bar-my-account', 'wp-admin-bar-new-content', 'wp-admin-bar-adminlume-dock-search', 'wp-admin-bar-nzm-toolbar-more']);
-    const go = url => () => window.location.assign(url);
-    shared.create({
-      id: 'ra-dock-palette',
-      strings,
-      order: ['create', 'site', 'navigate', 'tools', 'account'],
-      trigger: searchButton,
-      index: add => {
-        const newContent = bar.querySelector('#wp-admin-bar-new-content');
-        const newLabel = cleanText(newContent?.querySelector(':scope > .ab-item'));
-        newContent?.querySelectorAll('.ab-submenu a.ab-item').forEach(link => {
-          if (usable(link)) add('create', cleanText(link), newLabel, 'action', () => link.click());
-        });
-        records.forEach((group, node) => {
-          if (!node.isConnected || skip.has(node.id)) return;
-          if (menu.length && node.id === 'wp-admin-bar-nzm-toolbar-dashboard') return;
-          const core = native.has(node.id);
-          const top = node.querySelector(':scope > a.ab-item');
-          const topLabel = cleanText(top) || top?.getAttribute('title') || '';
-          if (usable(top)) add(core ? 'site' : 'tools', topLabel, '', node.id === 'wp-admin-bar-edit' ? 'action' : (core ? 'site' : 'tool'), () => top.click());
-          node.querySelectorAll('.ab-submenu a.ab-item').forEach(link => {
-            if (usable(link)) add(core ? 'site' : 'tools', cleanText(link), topLabel, core ? 'site' : 'tool', () => link.click(), !core);
-          });
-        });
-        for (const entry of menu) {
-          if (entry && entry.label && entry.url) add('navigate', entry.label, entry.parent || '', 'navigate', go(entry.url), Boolean(entry.parent));
+      hide: 'Hide admin toolbar',
+      show: 'Show admin toolbar'
+    }, window.roundedAdminDock || {});
+    const dock = window.roundedAdminDock || {};
+    const byId = id => document.getElementById(`wp-admin-bar-${id}`);
+    const topLink = node => node?.querySelector(':scope > a.ab-item[href]') || null;
+    const subLinks = node => (node ? [...node.querySelectorAll('.ab-submenu a.ab-item[href]')] : []);
+    const shared = window.adminlumePalette;
+    const usable = shared?.usable || (link => Boolean(link?.getAttribute('href')));
+    const cleanText = shared?.cleanText || (node => (node?.textContent || '').replace(/\s+/g, ' ').trim());
+    /*
+     * Plugin nodes put counters and badges inside their labels and sometimes
+     * keep the only words in screen-reader text: drop the counters, then fall
+     * back to that text or the title.
+     */
+    const label = link => {
+      if (!link) return '';
+      const copy = link.cloneNode(true);
+      copy.querySelectorAll('[class*="count"], [class*="badge"], [class*="notification"], .awaiting-mod, .update-plugins, .ab-label[aria-hidden="true"], .wp-admin-bar-arrow, svg').forEach(child => child.remove());
+      const hidden = [...copy.querySelectorAll('.screen-reader-text')].map(child => child.textContent.trim()).filter(Boolean);
+      copy.querySelectorAll('.screen-reader-text').forEach(child => child.remove());
+      return copy.textContent.replace(/\s+/g, ' ').trim() || hidden[0] || link.getAttribute('title') || link.getAttribute('aria-label') || '';
+    };
+    const count = node => Number.parseInt(node?.querySelector('.ab-label')?.textContent.replace(/\D/g, '') || '0', 10);
+
+    const element = (tag, attributes = {}, text = '') => {
+      const node = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+      if (text) node.textContent = text;
+      return node;
+    };
+
+    /* Sheets: modal lists anchored above the bar, as in wp-admin on phones. */
+    let openSheet = null;
+    const sheet = (key, title) => {
+      const root = element('div', { class: 'ra-front-sheet', hidden: '' });
+      const backdrop = element('div', { class: 'ra-front-sheet-backdrop' });
+      const panel = element('div', { class: 'ra-front-sheet-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': `ra-front-sheet-${key}-title`, id: `ra-front-sheet-${key}` });
+      const header = element('div', { class: 'ra-front-sheet-header' });
+      const heading = element('h2', { id: `ra-front-sheet-${key}-title`, class: 'ra-front-sheet-title' }, title);
+      const close = element('button', { type: 'button', class: 'ra-front-sheet-close', 'aria-label': strings.close });
+      const content = element('div', { class: 'ra-front-sheet-content' });
+      header.append(heading, close);
+      panel.append(header, content);
+      root.append(backdrop, panel);
+      body.append(root);
+      let opener = null;
+      const api = {
+        content,
+        list(label = '') {
+          if (label) content.append(element('h3', { class: 'ra-front-sheet-section' }, label));
+          const list = element('ul', { class: 'ra-front-sheet-list' });
+          content.append(list);
+          return list;
+        },
+        open(button) {
+          if (openSheet && openSheet !== api) openSheet.close(false);
+          opener = button;
+          root.hidden = false;
+          button?.setAttribute('aria-expanded', 'true');
+          openSheet = api;
+          body.classList.add('ra-front-sheet-open');
+          (content.querySelector('a, button') || close).focus({ preventScroll: true });
+        },
+        close(restore = true) {
+          if (root.hidden) return;
+          root.hidden = true;
+          opener?.setAttribute('aria-expanded', 'false');
+          if (openSheet === api) openSheet = null;
+          body.classList.remove('ra-front-sheet-open');
+          if (restore) opener?.focus({ preventScroll: true });
         }
-        bar.querySelectorAll('#wp-admin-bar-user-actions a.ab-item').forEach(link => {
-          if (!link.closest('#wp-admin-bar-user-info') && usable(link)) add('account', cleanText(link), '', 'navigate', () => link.click());
-        });
-      },
-      dynamic: raw => {
-        if (!dock.searchUrl) return [];
-        const url = new URL(dock.searchUrl, window.location.href);
-        url.searchParams.set('s', raw);
-        return [{ group: 'site', label: strings.searchSite.replace('%s', raw), context: '', kind: 'site', run: go(url.href), deep: false, haystack: '' }];
+      };
+      backdrop.addEventListener('click', () => api.close());
+      close.addEventListener('click', () => api.close());
+      panel.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          api.close();
+        } else if (event.key === 'Tab') {
+          const stops = [...panel.querySelectorAll('a[href], button:not([disabled])')];
+          const first = stops[0];
+          const last = stops[stops.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      return api;
+    };
+
+    /*
+     * A row that follows a native link. Links without a real address rely on
+     * their own click handlers, so the row clicks the original instead.
+     */
+    const row = (list, link, label, options = {}) => {
+      if (!label) return null;
+      const li = element('li');
+      const real = link.getAttribute('href') && link.getAttribute('href') !== '#';
+      const control = real
+        ? element('a', { href: link.href, class: 'ra-front-sheet-link' })
+        : element('button', { type: 'button', class: 'ra-front-sheet-link' });
+      if (real && link.target) control.target = link.target;
+      if (options.sub) control.classList.add('ra-front-sheet-sub');
+      if (options.danger) control.classList.add('ra-front-sheet-danger');
+      control.append(element('span', { class: 'ra-front-sheet-label' }, label));
+      if (options.detail) control.append(element('span', { class: 'ra-front-sheet-detail' }, options.detail));
+      if (!real) control.addEventListener('click', () => { openSheet?.close(false); link.click(); });
+      li.append(control);
+      list.append(li);
+      return control;
+    };
+
+    /* The bar. */
+    const bar = element('nav', { id: 'ra-front-bar', class: 'ra-front-bar', 'aria-label': strings.nav });
+    const list = element('ul', { class: 'ra-front-list' });
+    const item = (kind, label, attributes = {}, tag = 'button') => {
+      const li = element('li');
+      const control = element(tag, Object.assign(tag === 'button' ? { type: 'button' } : {}, attributes, { class: `ra-front-item ra-front-${kind}` }));
+      control.append(element('span', { class: 'ra-front-icon', 'aria-hidden': 'true' }), element('span', { class: 'ra-front-label' }, label));
+      li.append(control);
+      list.append(li);
+      return control;
+    };
+
+    const dashboard = topLink(byId('nzm-toolbar-dashboard')) || topLink(byId('site-name'));
+    if (dashboard && dashboard.href.includes('/wp-admin')) item('dashboard', strings.dashboard, { href: dashboard.href }, 'a');
+
+    // Edit: the native edit link of the current page, with its full label for assistive technology.
+    const edit = topLink(byId('edit'));
+    if (edit) {
+      const control = item('edit', strings.edit, { href: edit.href }, 'a');
+      const full = cleanText(edit);
+      if (full && full !== strings.edit) {
+        control.setAttribute('aria-label', full);
+        control.title = full;
       }
-    });
-  }
+      if (edit.target) control.target = edit.target;
+    }
 
-  /*
-   * At the very end of the page the floating dock would permanently cover the
-   * last content (often the footer). Slide it away there; scrolling up or
-   * moving keyboard focus into it brings it back.
-   */
-  let away = false;
-  let awayFrame = 0;
-  const setAway = next => {
-    if (next === away) return;
-    away = next;
-    bar.classList.toggle('nzm-dock-away', away);
-  };
-  const updateAway = () => {
-    awayFrame = 0;
-    const doc = document.documentElement;
-    const scrollable = doc.scrollHeight - innerHeight > 120;
-    const atEnd = scrollable && innerHeight + scrollY >= doc.scrollHeight - 4;
-    const engaged = bar.contains(document.activeElement) || Boolean(bar.querySelector('.nzm-open'));
-    setAway(atEnd && !engaged);
-  };
-  window.addEventListener('scroll', () => { if (!awayFrame) awayFrame = requestAnimationFrame(updateAway); }, { passive: true });
-  bar.addEventListener('focusin', () => setAway(false));
+    const createLinks = subLinks(byId('new-content')).filter(usable);
+    if (createLinks.length) {
+      const createSheet = sheet('create', strings.create);
+      const target = createSheet.list();
+      for (const link of createLinks) row(target, link, cleanText(link));
+      const button = item('create', strings.create, { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'ra-front-sheet-create' });
+      button.addEventListener('click', () => createSheet.open(button));
+    }
 
-  bar.classList.add('nzm-dock-ready');
-  layout();
-  try {
-    if (window.roundedAdminDock?.storageKey && localStorage.getItem(window.roundedAdminDock.storageKey) === 'hidden') setHidden(true, false);
-  } catch (_) { /* Keep the default visible toolbar. */ }
-};
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-else init();
+    let searchButton = null;
+    if (shared) searchButton = item('search', strings.search, { 'aria-haspopup': 'dialog', 'aria-keyshortcuts': 'Meta+K Control+K' });
+
+    /*
+     * Menu: everything else the native toolbar offers, grouped like the phone
+     * menu in wp-admin, then the account links and the hide control.
+     */
+    const handled = new Set(['wp-logo', 'site-name', 'search', 'edit', 'new-content', 'my-account', 'nzm-toolbar-dashboard', 'adminlume-dock-search', 'updates', 'comments', 'customize', 'woocommerce-site-visibility-badge'].map(id => `wp-admin-bar-${id}`));
+    const menuSheet = sheet('menu', strings.menu);
+    const siteNode = byId('site-name');
+    const siteLinks = [...subLinks(siteNode), topLink(byId('customize'))].filter(link => link && usable(link));
+    if (siteLinks.length) {
+      const target = menuSheet.list(cleanText(topLink(siteNode)) || strings.site);
+      for (const link of siteLinks) row(target, link, cleanText(link));
+    }
+    let total = 0;
+    const alerts = ['updates', 'comments'].map(byId).filter(node => node && count(node) > 0 && usable(topLink(node)));
+    if (alerts.length) {
+      const target = menuSheet.list(strings.notifications);
+      for (const node of alerts) {
+        const link = topLink(node);
+        const amount = count(node);
+        total += amount;
+        // Native nodes pair a visible count with a sentence for screen readers ("2 updates available").
+        const sentence = link.querySelector('.screen-reader-text')?.textContent.trim() || cleanText(link) || node.id;
+        const text = sentence.replace(/^\s*[\d.,]+\s*:?\s*/, '');
+        row(target, link, text.charAt(0).toLocaleUpperCase() + text.slice(1), { detail: String(amount) });
+      }
+    }
+    const others = [...native.querySelectorAll('#wp-toolbar > .ab-top-menu > li')].filter(node => !handled.has(node.id));
+    let otherList = null;
+    for (const node of others) {
+      const top = topLink(node);
+      const title = label(top) || label(node.querySelector(':scope > .ab-item'));
+      const children = subLinks(node).filter(usable);
+      if (!title || (!usable(top) && !children.length)) continue;
+      otherList ||= menuSheet.list(strings.otherTools);
+      if (!children.length) {
+        row(otherList, top, title);
+        continue;
+      }
+      // A plugin with a submenu folds it behind a disclosure, so long menus stay short.
+      const li = element('li');
+      const toggle = element('button', { type: 'button', class: 'ra-front-sheet-link ra-front-sheet-toggle', 'aria-expanded': 'false', 'aria-controls': `ra-front-sub-${node.id}` });
+      toggle.append(element('span', { class: 'ra-front-sheet-label' }, title), element('span', { class: 'ra-front-sheet-chevron', 'aria-hidden': 'true' }));
+      const nested = element('ul', { class: 'ra-front-sheet-list ra-front-sheet-nested', id: `ra-front-sub-${node.id}`, hidden: '' });
+      if (usable(top) && !children.some(link => link.href === top.href)) row(nested, top, title, { sub: true });
+      for (const link of children) row(nested, link, label(link), { sub: true });
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(expanded));
+        nested.hidden = !expanded;
+      });
+      li.append(toggle, nested);
+      otherList.append(li);
+    }
+    const account = byId('my-account');
+    const accountLinks = [...native.querySelectorAll('#wp-admin-bar-user-actions > li:not(#wp-admin-bar-user-info) > a.ab-item[href]')];
+    const info = byId('user-info');
+    const name = (account || info)?.querySelector('.user-display-name')?.textContent.trim();
+    const target = menuSheet.list(name || strings.account);
+    const profile = topLink(info) || topLink(account);
+    if (profile && !accountLinks.some(link => link.href === profile.href)) row(target, profile, info?.querySelector('.edit-profile')?.textContent.trim() || strings.account);
+    for (const link of accountLinks) row(target, link, cleanText(link), { danger: link.closest('#wp-admin-bar-logout') !== null });
+    const hideRow = element('li');
+    const hide = element('button', { type: 'button', class: 'ra-front-sheet-link ra-front-sheet-hide' });
+    hide.append(element('span', { class: 'ra-front-sheet-label' }, strings.hide));
+    hideRow.append(hide);
+    target.append(hideRow);
+
+    const menuButton = item('menu', strings.menu, { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'ra-front-sheet-menu' });
+    const avatar = account?.querySelector(':scope > .ab-item img.avatar');
+    if (avatar?.src) {
+      // The account picture replaces the generic icon, as many apps do.
+      const picture = element('img', { class: 'ra-front-avatar', src: avatar.src, alt: '', 'aria-hidden': 'true' });
+      if (avatar.srcset) picture.srcset = avatar.srcset;
+      menuButton.querySelector('.ra-front-icon').replaceWith(picture);
+    }
+    if (total > 0) menuButton.append(element('span', { class: 'ra-front-badge', 'aria-hidden': 'true' }, total > 99 ? '99+' : String(total)));
+    menuButton.addEventListener('click', () => menuSheet.open(menuButton));
+
+    bar.append(list);
+    let startHidden = false;
+    try {
+      startHidden = Boolean(dock.storageKey) && localStorage.getItem(dock.storageKey) === 'hidden';
+    } catch (_) { /* Keep the bar visible. */ }
+    bar.hidden = startHidden;
+    body.append(bar);
+
+    /* Hide and show, remembered per site and user. */
+    const show = element('button', { type: 'button', id: 'ra-front-show', class: 'ra-front-show', 'aria-label': strings.show, title: strings.show, 'aria-controls': 'ra-front-bar', 'aria-expanded': String(!startHidden) });
+    show.hidden = !startHidden;
+    body.append(show);
+    const setHidden = (hidden, focus = true) => {
+      openSheet?.close(false);
+      bar.hidden = hidden;
+      show.hidden = !hidden;
+      show.setAttribute('aria-expanded', String(!hidden));
+      if (focus) (hidden ? show : menuButton).focus({ preventScroll: true });
+      try {
+        if (dock.storageKey) localStorage.setItem(dock.storageKey, hidden ? 'hidden' : 'visible');
+      } catch (_) { /* Storage may be disabled; the controls still work. */ }
+    };
+    hide.addEventListener('click', () => setHidden(true));
+    show.addEventListener('click', () => setHidden(false));
+
+    /* Command palette: toolbar links, the cached admin menu, and site search. */
+    if (shared && searchButton) {
+      const palette = Object.assign({
+        title: 'Command palette',
+        placeholder: 'Search screens, actions and tools…',
+        results: 'Results',
+        empty: 'No results for “%s”',
+        count: '%d results',
+        countOne: '1 result',
+        create: 'Create',
+        navigate: 'Go to',
+        tools: 'Tools',
+        site: 'Site',
+        account: 'Account',
+        move: 'to navigate',
+        open: 'to open',
+        close: 'to close',
+        searchSite: 'Search the site for “%s”'
+      }, dock.palette || {});
+      const menu = Array.isArray(dock.adminMenu) ? dock.adminMenu : [];
+      const core = new Set(['site-name', 'edit', 'customize', 'comments', 'nzm-toolbar-dashboard'].map(id => `wp-admin-bar-${id}`));
+      const skip = new Set(['wp-logo', 'my-account', 'new-content', 'adminlume-dock-search', 'search', 'woocommerce-site-visibility-badge'].map(id => `wp-admin-bar-${id}`));
+      const go = url => () => window.location.assign(url);
+      shared.create({
+        id: 'ra-dock-palette',
+        strings: palette,
+        order: ['create', 'site', 'navigate', 'tools', 'account'],
+        trigger: searchButton,
+        enabled: () => !bar.hidden,
+        index: add => {
+          const newLabel = cleanText(topLink(byId('new-content')));
+          for (const link of createLinks) add('create', cleanText(link), newLabel, 'action', () => link.click());
+          for (const node of native.querySelectorAll('#wp-toolbar > .ab-top-menu > li')) {
+            if (skip.has(node.id)) continue;
+            if (menu.length && node.id === 'wp-admin-bar-nzm-toolbar-dashboard') continue;
+            const isCore = core.has(node.id);
+            const top = topLink(node);
+            const topLabel = label(top);
+            if (usable(top)) add(isCore ? 'site' : 'tools', topLabel, '', node.id === 'wp-admin-bar-edit' ? 'action' : (isCore ? 'site' : 'tool'), () => top.click());
+            for (const link of subLinks(node)) {
+              if (usable(link)) add(isCore ? 'site' : 'tools', label(link), topLabel, isCore ? 'site' : 'tool', () => link.click(), !isCore);
+            }
+          }
+          for (const entry of menu) {
+            if (entry && entry.label && entry.url) add('navigate', entry.label, entry.parent || '', 'navigate', go(entry.url), Boolean(entry.parent));
+          }
+          for (const link of accountLinks) {
+            if (usable(link)) add('account', cleanText(link), '', 'navigate', () => link.click());
+          }
+        },
+        dynamic: raw => {
+          if (!dock.searchUrl) return [];
+          const url = new URL(dock.searchUrl, window.location.href);
+          url.searchParams.set('s', raw);
+          return [{ group: 'site', label: palette.searchSite.replace('%s', raw), context: '', kind: 'site', run: go(url.href), deep: false, haystack: '' }];
+        }
+      });
+      searchButton.addEventListener('click', () => {
+        // iOS does not focus tapped buttons; focus it so closing the palette returns here.
+        searchButton.focus({ preventScroll: true });
+        openSheet?.close(false);
+      });
+    }
+
+    /*
+     * At the very end of the page the bar would cover the last content (often
+     * the footer). Slide it away there; scrolling up or focusing it brings it back.
+     */
+    let away = false;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - innerHeight > 120;
+      const atEnd = scrollable && innerHeight + scrollY >= doc.scrollHeight - 4;
+      const next = atEnd && !bar.contains(document.activeElement) && !openSheet;
+      if (next !== away) {
+        away = next;
+        bar.classList.toggle('ra-front-away', away);
+      }
+    };
+    window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+    bar.addEventListener('focusin', () => { away = false; bar.classList.remove('ra-front-away'); });
+
+    document.documentElement.classList.add('ra-front-ready');
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();

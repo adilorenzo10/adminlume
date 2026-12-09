@@ -12,7 +12,7 @@ A lightweight WordPress admin interface, login screen, and front-end toolbar doc
 
 == Description ==
 
-Adminlume by Dilorsoft gives the WordPress admin area a compact sidebar, rounded panels, and personal colors. On the public site, the native toolbar becomes a bottom dock for logged-in users.
+Adminlume by Dilorsoft gives the WordPress admin area a compact sidebar, rounded panels, and personal colors. On the public site, logged-in users get a floating bottom bar that matches the phone bar in the admin.
 
 Adminlume is on by default for every account; each user can turn it off in their personal preferences. It does not change roles, capabilities, menu order, store data, or the public pages anonymous visitors see. No particular theme or WooCommerce installation is required.
 
@@ -21,18 +21,17 @@ Features include:
 * Personal accent color, sidebar background, and panel corner radius.
 * Independently scrolling desktop navigation.
 * A 48px workspace header with breadcrumb, environment badge, grouped notifications, and a keyboard command palette.
-* The same command palette in the front-end dock, including site search.
+* The same command palette in the front-end bar, including site search.
 * A phone layout for classic admin screens: a bottom navigation bar, a full-screen menu that replaces the top bar, a full-screen command palette, folded admin notices, a sticky save button, card lists for posts, pages, products, and other content types (tap a card to edit, a ⋯ button for its actions, filter pills, Filters and Select on demand), and a Dashboard summary of pending work. WooCommerce's "get the app" banners are hidden by default (a personal preference shows them).
 * A redesigned login screen for desktop and phones, with the site icon and name (an administrator can turn it off).
 * An optional private login address that replaces wp-login.php; visitors who are not signed in get a "page not found" error on wp-login.php and wp-admin.
 * Native WordPress navigation, permissions, and responsive controls.
 * Conditional styles for media dialogs and relevant WooCommerce screens.
-* A translucent charcoal front-end dock with separate native site and account actions.
-* Native actions preserved in responsive menus, with keyboard-accessible hide and reopen controls.
+* A front-end bar with the look of the admin phone bar on every screen size: Dashboard, Edit (when the page can be edited), Create, Search, and a Menu with the site, notification, plugin, and account links from the native toolbar, plus a keyboard-accessible hide and show control.
 * Updates delivered through the standard WordPress.org plugin directory.
 * No runtime build step, remote fonts, or tracking.
 
-Preferences are stored in user metadata; the login settings are stored in the `adminlume_site` option. Dock visibility uses browser local storage when available. For the front-end command palette, the admin menu labels and URLs shown to a user are cached in a per-user transient for up to a day and deleted on logout. Existing WordPress and third-party toolbar links and resources remain subject to their own behavior and privacy policies.
+Preferences are stored in user metadata; the login settings are stored in the `adminlume_site` option. Whether the front-end bar is hidden is kept in browser local storage when available. For the front-end command palette, the admin menu labels and URLs shown to a user are cached in a per-user transient for up to a day and deleted on logout. Existing WordPress and third-party toolbar links and resources remain subject to their own behavior and privacy policies.
 
 Adminlume does not contact GitHub or another external update service. This directory edition relies on WordPress's own update system and does not override automatic-update preferences. Core WordPress and existing third-party features retain their normal network and privacy behavior.
 
@@ -70,13 +69,13 @@ If you lose the address, add `define( 'ADMINLUME_DISABLE_CUSTOM_LOGIN', true );`
 
 = Does Adminlume require WooCommerce or a specific theme? =
 
-No. WooCommerce styles load only on relevant screens. The front-end dock belongs to the plugin and does not require theme support or a theme build step.
+No. WooCommerce styles load only on relevant screens. The front-end bar belongs to the plugin and does not require theme support or a theme build step.
 
 = Does the command palette find posts, products, or orders? =
 
 No. It searches admin screens, New actions, and toolbar links already present on the page. Cmd+K or Ctrl+K opens it on classic admin screens; Escape closes it. The block editor keeps the WordPress command palette.
 
-= Does the dock appear for visitors or when my toolbar is disabled? =
+= Does the front-end bar appear for visitors or when my toolbar is disabled? =
 
 No. It is only enabled for logged-in users who have Adminlume enabled and whose native toolbar is visible.
 

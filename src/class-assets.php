@@ -306,6 +306,18 @@ final class Assets {
 	 * @param string $handle Registered stylesheet handle.
 	 */
 	private function add_preferences_styles( string $handle ): void {
+		// Keep the selector literal, filter CSS declarations, and escape at the
+		// output boundary so generated text cannot close the HTML style element.
+		wp_add_inline_style( $handle, 'body.rounded-admin{' . esc_html( safecss_filter_attr( self::preference_variables() ) ) . '}' );
+	}
+
+	/**
+	 * CSS custom properties for the accent, radius and chrome colours, built
+	 * only from validated personal preferences. Shared with the front-end bar.
+	 *
+	 * @return string Declarations without a selector.
+	 */
+	public static function preference_variables(): string {
 		$preferences = ( new Settings() )->preferences();
 		$accent      = $preferences['accent'];
 		$foreground  = self::foreground( $accent );
@@ -346,9 +358,7 @@ final class Assets {
 		foreach ( $palette as $key => $value ) {
 			$variables .= '--ra-chrome-' . $key . ':' . $value . ';';
 		}
-		// Keep the selector literal, filter CSS declarations, and escape at the
-		// output boundary so generated text cannot close the HTML style element.
-		wp_add_inline_style( $handle, 'body.rounded-admin{' . esc_html( safecss_filter_attr( $variables ) ) . '}' );
+		return $variables;
 	}
 
 	/** Restyle media surfaces only after WordPress loads its native media UI. */

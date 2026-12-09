@@ -39,7 +39,10 @@ const routes = async context => context.route('**/*', route => {
 const cookies = auth.cookies.map(cookie => ({ ...cookie, url: auth.url, httpOnly: true, sameSite: 'Lax' }));
 const nativeLinks = page => page.locator('#wpadminbar [id^="wp-admin-bar-"] > a.ab-item[href]').evaluateAll(elements =>
   Object.fromEntries(elements.map(element => [element.parentElement.id, element.getAttribute('href')])));
-const waitAnimation = page => page.waitForFunction(() => !document.querySelector('#wpadminbar').getAnimations().length);
+const fits = page => page.locator('#ra-front-bar').evaluate(element => {
+  const rect = element.getBoundingClientRect();
+  return rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight && element.scrollWidth <= element.clientWidth + 1;
+});
 (async () => {
   try {
     browser = await chromium.launch({ headless: true });
@@ -55,199 +58,95 @@ const waitAnimation = page => page.waitForFunction(() => !document.querySelector
       return { top: rect.top, height: rect.height, position: getComputedStyle(element).position };
     });
     const before = await adminMetrics();
-    check(await page.locator('#rounded-admin-frontend-toolbar-css, #rounded-admin-frontend-toolbar-js').count() === 0, 'No dock assets in backend');
+    check(await page.locator('#rounded-admin-frontend-toolbar-css, #rounded-admin-frontend-toolbar-js, #ra-front-bar').count() === 0, 'No front-end bar or assets in the backend');
+
     await page.goto(auth.url, { waitUntil: 'domcontentloaded' });
-    await page.locator('#wpadminbar.nzm-dock-ready').waitFor();
+    await page.locator('html.ra-front-ready #ra-front-bar').waitFor();
     const links = await nativeLinks(page);
-    check(await page.locator('#wpadminbar').count() === 1, 'Only one native toolbar');
-    check(await page.locator('#rounded-admin-css, #rounded-admin-toolbar-css, #rounded-admin-sidebar-js').count() === 0, 'No admin layout assets on frontend');
-    check(await page.locator('#wpadminbar').evaluate(element => {
-      const rect = element.getBoundingClientRect();
-      const style = getComputedStyle(element);
-      return rect.height >= 56 && Math.abs((rect.left + rect.right) / 2 - innerWidth / 2) < 1 && Math.abs(innerHeight - rect.bottom - 20) < 1 && style.borderRadius === '22px' && getComputedStyle(element, '::before').backgroundImage.includes('linear-gradient');
-    }), 'Previous rounded, translucent dark dock is restored');
-    check(await page.locator('#wp-admin-bar-root-default > #wp-admin-bar-site-name, #wp-admin-bar-root-default > #wp-admin-bar-wp-logo, #wp-admin-bar-root-default > #wp-admin-bar-nzm-toolbar-dashboard').count() === 3, 'WordPress, site name, and Dashboard are separate desktop actions');
-    check(await page.locator('#wp-admin-bar-nzm-toolbar-site').count() === 0, 'The redesigned combined site menu is absent');
-    check(await page.locator('#ra-dock-hide .ra-dock-hide-label').isVisible(), 'Desktop hide control has its previous text label');
-    if (await page.locator('#wp-admin-bar-woocommerce-site-visibility-badge').count()) {
-      check(await page.locator('#wp-admin-bar-root-default > #wp-admin-bar-woocommerce-site-visibility-badge').count() === 1, 'Live status remains a separate desktop action');
-    }
-    await page.locator('#wp-admin-bar-site-name > .ab-item').focus();
-    await page.keyboard.press('ArrowUp');
-    check(await page.locator('#wp-admin-bar-site-name > .ab-sub-wrapper').evaluate(element => element.contains(document.activeElement)), 'Arrow key enters the native site menu');
-    await page.keyboard.press('Escape');
-    check(await page.locator('#wp-admin-bar-site-name > .ab-item').evaluate(element => element === document.activeElement && element.getAttribute('aria-expanded') === 'false'), 'Escape closes site menu and restores focus');
-    await page.locator('#wp-admin-bar-my-account > .ab-item').hover();
-    check(await page.locator('#wp-admin-bar-logout > a').isVisible(), 'Native account menu still exposes logout');
-    check(await page.locator('#wp-admin-bar-my-account > .ab-item .display-name').isVisible(), 'Desktop account name is visible again');
-    await page.keyboard.press('Escape');
-    // Shared command palette: button, shortcut, site search, focus return.
-    check(await page.locator('#wp-admin-bar-search').count() === 0, 'Native search form is replaced by palette site search');
-    const dockSearch = page.locator('.ra-dock-search');
-    check(await dockSearch.isVisible(), 'Dock exposes the command palette button');
-    await dockSearch.click();
-    const dockInput = page.locator('#ra-dock-palette-input');
-    await dockInput.waitFor({ state: 'visible' });
-    check(await dockInput.evaluate(element => element === document.activeElement), 'Dock palette focuses its input');
-    await dockInput.fill('adminlume-unlikely-query');
-    check(await page.locator('.ra-palette-option:visible').count() === 1 && await dockInput.getAttribute('aria-activedescendant') !== null, 'Site search is offered for any query');
-    await page.keyboard.press('Escape');
-    await dockInput.waitFor({ state: 'hidden' });
-    check(await dockSearch.evaluate(element => element === document.activeElement), 'Closing the dock palette restores focus');
-    await page.locator('body').click({ position: { x: 5, y: 200 } });
-    await page.keyboard.press('Control+k');
-    await dockInput.waitFor({ state: 'visible' });
-    check(true, 'Ctrl+K opens the dock palette');
-    await page.keyboard.press('Escape');
-    // At the end of the page the dock slides away so the footer stays visible.
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-    if (await page.evaluate(() => document.documentElement.scrollHeight - innerHeight > 120)) {
-      await page.locator('#wpadminbar.nzm-dock-away').waitFor({ state: 'attached' });
-      await page.evaluate(() => window.scrollBy({ top: -200, behavior: 'instant' }));
-      await page.locator('#wpadminbar:not(.nzm-dock-away)').waitFor({ state: 'attached' });
-      check(true, 'Dock leaves the page end and returns when scrolling up');
-    }
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await screenshot(page, 'dock-desktop');
+    check(await page.locator('#wpadminbar').count() === 1 && await page.locator('#wpadminbar').isHidden(), 'The native toolbar stays in the page, hidden');
+    check(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).marginTop) === 0), 'The page is not pushed down by the native toolbar');
+    check(await page.locator('.ra-front-dashboard').getAttribute('href') === links['wp-admin-bar-nzm-toolbar-dashboard'], 'Dashboard follows the native Dashboard link');
+    check(await page.locator('.ra-front-create, .ra-front-search, .ra-front-menu').count() === 3, 'Create, Search and Menu are in the bar');
+    check(await fits(page), 'Bar fits on desktop');
+    check(await page.locator('#ra-front-bar').evaluate(element => Math.abs(element.getBoundingClientRect().left + element.getBoundingClientRect().width / 2 - innerWidth / 2) < 2), 'Bar is centred on desktop');
+    await screenshot(page, 'bar-desktop');
 
-    // Generate WordPress's real site-icon title without saving site options.
-    const siteIconTitle = wp(`
-      require_once ABSPATH . WPINC . '/class-wp-admin-bar.php';
-      wp_set_current_user(${auth.id});
-      add_filter('pre_option_site_icon', static fn() => 123456789);
-      add_filter('get_site_icon_url', static fn() => plugins_url('assets/images/icon-128x128.png', WP_PLUGIN_DIR . '/adminlume/adminlume.php'));
-      $bar = new WP_Admin_Bar();
-      wp_admin_bar_site_menu($bar);
-      echo $bar->get_node('site-name')->title;
-    `);
-    if (siteIconTitle.includes('class="site-icon"')) {
-      const themeImageStyle = await page.addStyleTag({ content: 'img.site-icon { display: block; }' });
-      const originalSiteMenu = await page.locator('#wp-admin-bar-site-name').evaluate(element => ({
-        classes: element.className, title: element.querySelector(':scope > .ab-item').innerHTML,
-      }));
-      for (const withIcon of [false, true]) {
-        for (const longTitle of [false, true]) {
-          await page.locator('#wp-admin-bar-site-name').evaluate((element, fixture) => {
-            element.classList.toggle('has-site-icon', fixture.withIcon);
-            const link = element.querySelector(':scope > .ab-item');
-            link.innerHTML = fixture.withIcon ? fixture.title : '';
-            [...link.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).forEach(node => node.remove());
-            link.append(document.createTextNode(fixture.longTitle ? 'A long WordPress site title for the dock' : 'My site'));
-          }, { withIcon, longTitle, title: siteIconTitle });
-          for (const direction of ['ltr', 'rtl']) {
-            await page.evaluate(direction => { document.documentElement.dir = direction; }, direction);
-            for (const width of [1440, 1024, 600, 390, 320]) {
-              await page.setViewportSize({ width, height: 844 });
-              check(await page.locator('#wp-admin-bar-site-name > .ab-item').evaluate((link, withIcon) => {
-                const box = link.getBoundingClientRect();
-                const text = [...link.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-                const range = document.createRange();
-                range.selectNodeContents(text);
-                const label = range.getBoundingClientRect();
-                if (label.top < box.top || label.bottom > box.bottom || [...range.getClientRects()].some(rect => Math.abs(rect.top - label.top) > 1)) return false;
-                if (!withIcon) return true;
-                const icon = link.querySelector('img.site-icon').getBoundingClientRect();
-                const sameLine = Math.abs((icon.top + icon.bottom - label.top - label.bottom) / 2) < 8;
-                const beside = getComputedStyle(link).direction === 'rtl' ? label.right <= icon.left : label.left >= icon.right;
-                return icon.width === 20 && icon.height === 20 && icon.top >= box.top && icon.bottom <= box.bottom && sameLine && beside;
-              }, withIcon), `Site title remains on one visible line (${withIcon ? 'favicon' : 'no favicon'}, ${longTitle ? 'long' : 'short'}, ${direction}, ${width}px)`);
-            }
-          }
-        }
-      }
-      await page.locator('#wp-admin-bar-site-name').evaluate((element, original) => {
-        element.className = original.classes;
-        element.querySelector(':scope > .ab-item').innerHTML = original.title;
-      }, originalSiteMenu);
-      await themeImageStyle.evaluate(element => element.remove());
-      await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
-      await page.setViewportSize({ width: 1440, height: 960 });
-    }
+    // Create sheet mirrors the native New submenu.
+    await page.locator('.ra-front-create').click();
+    const created = await page.locator('#ra-front-sheet-create a.ra-front-sheet-link').evaluateAll(elements => elements.map(element => element.getAttribute('href')));
+    const nativeCreate = await page.locator('#wp-admin-bar-new-content .ab-submenu a.ab-item[href]').evaluateAll(elements => elements.map(element => element.href));
+    check(created.length === nativeCreate.length && created.every((href, index) => new URL(href, auth.url).href === nativeCreate[index]), 'Create sheet lists every native New link');
+    check(await page.locator('.ra-front-create').getAttribute('aria-expanded') === 'true', 'Create reports its open sheet');
+    await page.keyboard.press('Escape');
+    check(await page.locator('.ra-front-create').evaluate(element => element === document.activeElement && element.getAttribute('aria-expanded') === 'false'), 'Escape closes the sheet and restores focus');
 
-    // Exercise a late third-party action, its nested submenu, and its original handler.
-    await page.evaluate(() => {
+    // Search and the keyboard shortcut open the shared palette.
+    await page.locator('.ra-front-search').click();
+    const input = page.locator('#ra-dock-palette-input');
+    check(await input.evaluate(element => element === document.activeElement), 'Search opens the palette');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K');
+    check(await input.evaluate(element => element === document.activeElement), 'Cmd/Ctrl+K opens the palette');
+    await page.keyboard.press('Escape');
+
+    // A third-party node with a badge and a nested action that only has a click handler.
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
       const item = document.createElement('li');
       item.id = 'wp-admin-bar-adminlume-test-plugin';
       item.className = 'menupop';
-      item.innerHTML = '<a class="ab-item" href="#plugin">Plugin action</a><div class="ab-sub-wrapper"><ul class="ab-submenu"><li id="wp-admin-bar-adminlume-test-child"><a class="ab-item" href="#child">Nested action</a></li></ul></div>';
-      item.querySelector('#wp-admin-bar-adminlume-test-child a').addEventListener('click', event => {
-        event.preventDefault(); window.adminlumePluginClicks = (window.adminlumePluginClicks || 0) + 1;
-      });
-      window.adminlumePluginNode = item;
-      document.querySelector('#wp-admin-bar-root-default').append(item);
-    });
-    await page.locator('#nzm-toolbar-overflow #wp-admin-bar-adminlume-test-plugin').waitFor({ state: 'attached' });
-    await page.locator('#wp-admin-bar-nzm-toolbar-more > .ab-item').click();
-    await page.locator('#wp-admin-bar-adminlume-test-plugin > a').focus();
-    await page.keyboard.press('ArrowRight');
-    await page.locator('#wp-admin-bar-adminlume-test-child > a').click();
-    check(await page.evaluate(() => window.adminlumePluginClicks === 1 && window.adminlumePluginNode === document.querySelector('#wp-admin-bar-adminlume-test-plugin')), 'Late plugin node and event handler preserved');
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('Escape');
-    await page.locator('#ra-dock-hide').focus();
-    await page.keyboard.press('Enter');
-    await page.locator('#wpadminbar').waitFor({ state: 'hidden' });
-    check(await page.locator('#ra-dock-show').evaluate(element => element === document.activeElement && element.getBoundingClientRect().width === 44), 'Hide leaves the previous focused 44px reopen control');
+      item.innerHTML = '<a class="ab-item" href="#plugin">Plugin action<span class="plugin-badge">3</span></a><div class="ab-sub-wrapper"><ul class="ab-submenu"><li id="wp-admin-bar-adminlume-test-child"><a class="ab-item" href="#" onclick="return false">Nested action</a></li></ul></div>';
+      item.querySelector('#wp-admin-bar-adminlume-test-child a').addEventListener('click', () => { window.adminlumePluginClicks = (window.adminlumePluginClicks || 0) + 1; });
+      document.querySelector('#wp-admin-bar-root-default')?.append(item);
+    }, { once: true }));
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.locator('#ra-dock-show').waitFor({ state: 'visible' });
-    check(await page.locator('#wpadminbar').isHidden(), 'Collapsed preference survives navigation');
-    await page.locator('#ra-dock-show').hover();
-    check(await page.locator('#ra-dock-show').evaluate(element => {
-      const style = getComputedStyle(element);
-      const background = style.backgroundColor.match(/[\d.]+/g).map(Number);
-      const svg = element.querySelector('svg');
-      return background.slice(0, 3).every(channel => channel < 80) && (background[3] ?? 1) >= .9 &&
-        style.color === 'rgb(255, 255, 255)' && getComputedStyle(svg).stroke === style.color;
-    }), 'Collapsed reopen control stays dark on hover with a visible white icon');
-    await page.mouse.move(0, 0);
-    await page.locator('#ra-dock-show').focus();
-    check(await page.locator('#ra-dock-show').evaluate(element => {
-      const style = getComputedStyle(element);
-      return element === document.activeElement && style.backgroundColor === 'rgb(41, 41, 41)' && style.outlineStyle !== 'none';
-    }), 'Collapsed reopen control keeps a dark keyboard-focus state and visible outline');
-    await page.locator('#ra-dock-show').click();
-    await waitAnimation(page);
-    check(await page.locator('#ra-dock-hide').evaluate(element => element === document.activeElement), 'Expand restores toolbar focus');
-    for (const width of [1024, 600, 390, 320]) {
+    await page.locator('#ra-front-bar').waitFor();
+    await page.locator('.ra-front-menu').click();
+    const sheet = page.locator('#ra-front-sheet-menu');
+    check(await sheet.isVisible(), 'Menu opens its sheet');
+    check(await sheet.locator('.ra-front-sheet-danger').evaluate(element => element.href === document.querySelector('#wp-admin-bar-logout > a').href), 'Log Out keeps its native URL');
+    check(await sheet.locator('a.ra-front-sheet-link[href*="page=adminlume"]').count() === 1, 'Menu links to Adminlume preferences');
+    check(await page.locator('#ra-front-sheet-menu').evaluate(panel => {
+      const rect = panel.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= innerHeight;
+    }), 'Menu sheet stays in the viewport');
+    const toggle = sheet.locator('.ra-front-sheet-toggle', { hasText: 'Plugin action' });
+    check(await toggle.evaluate(element => element.textContent.trim() === 'Plugin action' && element.getAttribute('aria-expanded') === 'false'), 'Plugin badges are dropped from labels and submenus start folded');
+    await toggle.click();
+    await sheet.locator('button.ra-front-sheet-link', { hasText: 'Nested action' }).click();
+    check(await page.evaluate(() => window.adminlumePluginClicks === 1), 'A nested plugin action runs its own click handler');
+    await page.locator('.ra-front-menu').click();
+    await screenshot(page, 'menu-desktop');
+    await page.keyboard.press('Escape');
+
+    // Hide, persist, show.
+    await page.locator('.ra-front-menu').click();
+    await sheet.locator('.ra-front-sheet-hide').click();
+    check(await page.locator('#ra-front-bar').isHidden(), 'Hide removes the bar');
+    check(await page.locator('#ra-front-show').evaluate(element => element === document.activeElement && element.getBoundingClientRect().width === 44), 'Hide focuses the 44px show control');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('#ra-front-show').waitFor({ state: 'visible' });
+    check(await page.locator('#ra-front-bar').isHidden(), 'Hidden state survives navigation');
+    await page.locator('#ra-front-show').click();
+    check(await page.locator('#ra-front-bar').isVisible() && await page.locator('.ra-front-menu').evaluate(element => element === document.activeElement), 'Show restores the bar and focuses Menu');
+
+    for (const width of [1024, 782, 600, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.waitForFunction(() => document.querySelector('#wpadminbar').getBoundingClientRect().right <= innerWidth);
-      check(await page.locator('#wpadminbar').evaluate(element => {
-        const rect = element.getBoundingClientRect();
-        return rect.left >= 0 && rect.right <= innerWidth && element.scrollWidth <= element.clientWidth + 1;
-      }), `Toolbar fits at ${width}px`);
+      check(await fits(page), `Bar fits at ${width}px`);
     }
-    check(await page.locator('#nzm-toolbar-overflow #wp-admin-bar-new-content').count() === 1, 'New action grouped on mobile');
-    await page.locator('#wp-admin-bar-nzm-toolbar-more > .ab-item').click();
-    check(await page.locator('#wp-admin-bar-nzm-toolbar-more > .ab-sub-wrapper').evaluate(element => {
-      const rect = element.getBoundingClientRect();
-      return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom < document.querySelector('#wpadminbar').getBoundingClientRect().top;
-    }), 'Mobile dropdown opens above dock within viewport');
-    const afterLinks = await nativeLinks(page);
-    check(Object.entries(links).every(([id, href]) => afterLinks[id] === href), 'All native action IDs and URLs survive regrouping');
+    check(await page.locator('#ra-front-bar').evaluate(element => element.getBoundingClientRect().width >= innerWidth - 32), 'Bar spans the phone width like the wp-admin bar');
     await page.setViewportSize({ width: 1440, height: 960 });
-    await page.locator('#wp-admin-bar-root-default > #wp-admin-bar-new-content').waitFor({ state: 'attached' });
     await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
-    check(await page.locator('#wpadminbar').evaluate(element => element.getBoundingClientRect().left >= 0 && element.getBoundingClientRect().right <= innerWidth), 'RTL shell fits');
+    check(await fits(page), 'RTL bar fits');
     await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
-    await page.locator('#ra-dock-hide').click();
-    await page.locator('#ra-dock-show').click();
-    await waitAnimation(page);
-    check(await page.locator('#wpadminbar').evaluate(element => !element.hidden && !element.inert), 'Quick reopen cancels outgoing animation');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.locator('#ra-dock-hide').click();
-    check(await page.locator('#wpadminbar').evaluate(element => element.hidden && !element.getAnimations().length), 'Reduced motion skips collapse animation');
-    await page.locator('#ra-dock-show').click();
+
     const product = wp('$ids = get_posts(array("post_type" => "product", "post_status" => "publish", "numberposts" => 1, "fields" => "ids")); echo $ids ? get_permalink($ids[0]) : "";');
     if (product) {
       await page.goto(product, { waitUntil: 'domcontentloaded' });
-      await page.locator('#wp-admin-bar-root-default > #wp-admin-bar-edit > a').waitFor();
-      check(await page.locator('#wp-admin-bar-edit > a').evaluate(element => !!element.getAttribute('href') && !!element.textContent.trim() && getComputedStyle(element).backgroundColor === 'rgb(255, 75, 11)'), 'Product edit retains its native link and previous accent');
-      await screenshot(page, 'dock-product');
+      await page.locator('.ra-front-edit').waitFor();
+      check(await page.locator('.ra-front-edit').evaluate(element => element.href === document.querySelector('#wp-admin-bar-edit > a').href && !!element.getAttribute('aria-label')), 'Edit follows the native edit link with its full label');
       await page.setViewportSize({ width: 320, height: 640 });
-      await page.waitForFunction(() => document.querySelector('#wpadminbar').classList.contains('nzm-dock-compact'));
-      check(await page.locator('#wp-admin-bar-edit > a').evaluate(element => element.getBoundingClientRect().width === 36 && !!element.textContent.trim()), 'Narrow mobile restores the previous edit control');
-      check(await page.locator('#wpadminbar').evaluate(element => element.scrollWidth <= element.clientWidth + 1), 'Product dock fits a small phone');
-      await screenshot(page, 'dock-product-mobile');
+      check(await fits(page), 'Product bar fits a small phone');
+      await screenshot(page, 'bar-product-mobile');
       await page.setViewportSize({ width: 1440, height: 960 });
     }
     await page.goto(auth.url + '/wp-admin/', { waitUntil: 'domcontentloaded' });
@@ -258,35 +157,33 @@ const waitAnimation = page => page.waitForFunction(() => !document.querySelector
     await touch.addCookies(cookies); await routes(touch);
     const touchPage = await touch.newPage();
     await touchPage.goto(auth.url, { waitUntil: 'domcontentloaded' });
-    await touchPage.locator('#wp-admin-bar-nzm-toolbar-more > .ab-item').tap();
-    check(await touchPage.locator('#wp-admin-bar-nzm-toolbar-more > .ab-item').getAttribute('aria-expanded') === 'true', 'Touch opens secondary actions');
-    await touchPage.locator('#wp-admin-bar-nzm-toolbar-more > .ab-item').tap();
-    check(await touchPage.locator('#wp-admin-bar-nzm-toolbar-more > .ab-item').getAttribute('aria-expanded') === 'false', 'Second tap closes secondary actions');
-    await touchPage.locator('#ra-dock-hide').tap();
-    await touchPage.locator('#wpadminbar').waitFor({ state: 'hidden' });
-    await touchPage.locator('#ra-dock-show').tap();
-    await waitAnimation(touchPage);
-    await screenshot(touchPage, 'dock-mobile');
+    await touchPage.locator('.ra-front-menu').tap();
+    check(await touchPage.locator('#ra-front-sheet-menu').evaluate(panel => Math.abs(panel.getBoundingClientRect().bottom - innerHeight) < 2), 'On phones the sheet rises from the bottom edge');
+    await touchPage.locator('.ra-front-sheet-close').last().tap();
+    check(await touchPage.locator('.ra-front-menu').getAttribute('aria-expanded') === 'false', 'Close button closes the sheet');
+    await screenshot(touchPage, 'bar-mobile');
     await touch.close();
+
     const guest = await browser.newContext(); await routes(guest);
     const guestPage = await guest.newPage();
     await guestPage.goto(auth.url, { waitUntil: 'domcontentloaded' });
-    check(await guestPage.locator('#wpadminbar, #rounded-admin-frontend-toolbar-css, #rounded-admin-frontend-toolbar-js').count() === 0, 'Guests receive no dock or dock assets');
+    check(await guestPage.locator('#wpadminbar, #ra-front-bar, #rounded-admin-frontend-toolbar-css, #rounded-admin-frontend-toolbar-js').count() === 0, 'Guests receive no bar or assets');
     await guest.close();
+
     const blockedStorage = await browser.newContext(); await blockedStorage.addCookies(cookies); await routes(blockedStorage);
     await blockedStorage.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Storage blocked', 'SecurityError'); } }));
     const blockedPage = await blockedStorage.newPage();
     await blockedPage.goto(auth.url, { waitUntil: 'domcontentloaded' });
-    await blockedPage.locator('#ra-dock-hide').click();
-    await blockedPage.locator('#wpadminbar').waitFor({ state: 'hidden' });
-    await blockedPage.locator('#ra-dock-show').click();
-    check(await blockedPage.locator('#wpadminbar').isVisible(), 'Controls work when local storage is blocked');
+    await blockedPage.locator('.ra-front-menu').click();
+    await blockedPage.locator('.ra-front-sheet-hide').click();
+    await blockedPage.locator('#ra-front-show').click();
+    check(await blockedPage.locator('#ra-front-bar').isVisible(), 'Controls work when local storage is blocked');
     await blockedStorage.close();
+
     const noScript = await browser.newContext({ javaScriptEnabled: false }); await noScript.addCookies(cookies); await routes(noScript);
     const noScriptPage = await noScript.newPage();
     await noScriptPage.goto(auth.url, { waitUntil: 'domcontentloaded' });
-    await noScriptPage.locator('#wp-admin-bar-site-name > .ab-item').hover();
-    check(await noScriptPage.locator('#wp-admin-bar-site-name > .ab-sub-wrapper').isVisible(), 'Native site menu remains available without JavaScript');
+    check(await noScriptPage.locator('#wpadminbar').isVisible() && await noScriptPage.locator('#ra-front-bar').count() === 0, 'Without JavaScript the native toolbar is shown unchanged');
     await noScript.close();
     console.log(`Success: ${checks} frontend toolbar browser checks passed.${process.env.ADMINLUME_ASSET_OVERRIDE === '1' ? ' Checkout CSS/JS override enabled; installed PHP is not replaced.' : ''}`);
   } finally {

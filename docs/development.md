@@ -12,14 +12,14 @@
 | `src/class-frontendtoolbar.php` | Native toolbar integration on authenticated public-site requests. |
 | `assets/css/admin.css` | Scoped admin layout and native controls. |
 | `assets/css/toolbar.css` | Backend toolbar and 48px workspace header. |
-| `assets/js/palette.js`, `assets/css/palette.css` | Shared accessible command palette used by the admin header and the front-end dock; DOM APIs only, theme-independent styles. |
+| `assets/js/palette.js`, `assets/css/palette.css` | Shared accessible command palette used by the admin header and the front-end bar; DOM APIs only, theme-independent styles. |
 | `assets/css/media.css` | Native media surfaces, loaded when WordPress enqueues media. |
 | `assets/css/woocommerce.css` | Relevant classic WooCommerce surfaces. |
 | `assets/js/sidebar.js` | Independent sidebar scrolling, flyout positioning, and moving the collapse control into the workspace header. |
 | `assets/js/topbar.js` | Desktop node regrouping (restored on mobile) and the admin palette index. |
 | `assets/js/mobile.js`, `assets/css/mobile.css` | Phone layout (≤782px, classic screens), scoped to `html.ra-mobile`, which an inline head script (`Assets::mobile_early_script()`) sets before first paint: floating bottom navigation bar, Create and Notifications sheets, a full-screen menu panel built from `#adminmenu` and the toolbar (which is hidden on phones), folded admin notices, sticky save bar, overflow fixes, list-row summaries (read-only copies of key columns), card lists on post-type screens (`body.edit-php` tables with `.posts` or `.pages`, except legacy WooCommerce orders: the title link covers the card, post states become pills, a ⋯ button opens the native row actions in a sheet, Filters reveals the filter controls core hides on phones, and Select turns on round checkboxes, Select all, and the floating bulk-action bar), pill status filters, an icon search field, a floating bulk-action form, and the Dashboard summary (`Assets::mobile_summary()`). Built from native controls and undone on wider viewports. |
 | `assets/css/login.css` | Login screen design on native `wp-login.php` markup, scoped to `body.adminlume-login`; full-width form at ≤480px. |
-| `assets/css/frontend-toolbar.css`, `assets/js/frontend-toolbar.js` | Standalone public-site dock; no theme build dependency. |
+| `assets/css/frontend-toolbar.css`, `assets/js/frontend-toolbar.js` | Public-site bottom bar and sheets, built from the native toolbar's links (the native toolbar stays hidden in the page); same look as the admin phone bar; no theme build dependency. |
 | Asset versions | `Assets::version()` derives each CSS/JS `ver` from the file's contents; release ZIPs use fixed timestamps, so `filemtime()` would repeat across releases and keep stale browser caches. |
 | `languages/` | Development-only gettext POT and Italian PO/MO catalogs, excluded from release ZIPs; WordPress.org distributes runtime language packs. |
 
@@ -34,7 +34,7 @@ Keep public-site assets isolated: do not enqueue the admin layout or sidebar scr
 - `adminlume_preferences`: current user metadata containing `enabled`, `accent`, `chrome_background`, `radius`, and `woocommerce_app_banner`. When neither this key nor the legacy key exists, the user gets Adminlume enabled.
 - `adminlume_site`: site option containing `login_style` (default true) and `login_slug` (default empty, validated on read).
 - `rounded_admin_preferences`: legacy fallback, read only if the current key is absent. Saving writes the current key without deleting legacy data.
-- Browser local storage: dock visibility state when storage is available; controls must still work if storage is blocked.
+- Browser local storage: front-end bar visibility state when storage is available; controls must still work if storage is blocked.
 - No custom update cache is read by the directory edition. An old `adminlume_release_manifest_v1` transient can expire naturally. No custom cron job is added.
 
 Internal `rounded-admin`, `ra-*`, and `nzm-*` identifiers and asset handles are compatibility details. Do not rename them as part of cosmetic or documentation work. Neither deactivation nor an uninstall routine currently deletes metadata; there is no uninstall cleanup implementation.
@@ -152,7 +152,7 @@ The Plugin Check plugin must be installed in that isolated test site. Record the
 - At 375px, check the bottom bar (Dashboard, Create and Notifications sheets, full-screen Search, and the Menu panel: current section open, sections expand in place, counts, site links, other plugins' toolbar items, account links and Log Out, Escape and focus return; the native top bar is hidden), folded notices (show/hide; success messages stay visible), the sticky save bar on Settings and WooCommerce settings, and that no screen scrolls sideways. On Products, Posts and Pages, check the cards (thumbnail, two-line title, price, stock and SKU or date, state pills such as Draft), that tapping a card opens the editor, the ⋯ sheet (Edit, Quick Edit, View, Trash last and in red; Escape and focus return), Quick Edit saving a row (the new row becomes a card), Filters, Select (tapping cards toggles them, Select all, Done clears the selection, bulk actions apply), the status pills, and the search field; on Orders, check the row summaries; on the Dashboard, check the summary links. Widen past 782px and confirm everything returns to the desktop layout.
 - Check keyboard focus, `Cmd+K` / `Ctrl+K`, Escape, toolbar menus, hide/reopen focus restoration, touch input, and reduced motion.
 - Check desktop, tablet, narrow mobile, RTL, light/dark personal backgrounds, and blocked JavaScript or browser storage.
-- Verify front-end dock placement, guest pages, a hidden native toolbar, theme switching, and absence of admin assets on public pages.
+- Verify front-end bar placement (desktop and phone), the Menu sheet with plugin submenus, guest pages, a hidden native toolbar, theme switching, and absence of admin assets on public pages.
 - Deactivate and reactivate the plugin; confirm native appearance is restored while preferences remain available.
 
 Record the actual WordPress, PHP, browser, theme, and plugin versions tested. Do not claim compatibility with untested releases or full accessibility conformance based only on these checks.

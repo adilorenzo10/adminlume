@@ -49,30 +49,22 @@ msgstr "Visita il sito"
 msgid "Visit site: %s"
 msgstr "Visita il sito: %s"
 
-#: src/class-frontendtoolbar.php:71
-msgid "More actions"
-msgstr "Altre azioni"
-
 #: src/class-chrome.php:324
-#: src/class-frontendtoolbar.php:72
 msgid "Comments"
 msgstr "Commenti"
 
-#: src/class-frontendtoolbar.php:73
+#: src/class-frontendtoolbar.php:87
 msgid "Hide admin toolbar"
 msgstr "Nascondi barra amministrativa"
 
-#: src/class-frontendtoolbar.php:74
-msgid "Hide"
-msgstr "Nascondi"
-
-#: src/class-frontendtoolbar.php:75
+#: src/class-frontendtoolbar.php:88
 msgid "Show admin toolbar"
 msgstr "Mostra barra amministrativa"
 
 #: src/class-assets.php:241
 #: src/class-chrome.php:326
-#: src/class-frontendtoolbar.php:129
+#: src/class-frontendtoolbar.php:77
+#: src/class-frontendtoolbar.php:142
 msgid "Dashboard"
 msgstr "Bacheca"
 
@@ -179,6 +171,7 @@ msgstr "%d risultati"
 
 #: src/class-assets.php:194
 #: src/class-assets.php:243
+#: src/class-frontendtoolbar.php:79
 msgid "Create"
 msgstr "Crea"
 
@@ -192,11 +185,13 @@ msgstr "Notifiche e strumenti"
 
 #: src/class-assets.php:197
 #: src/class-assets.php:249
+#: src/class-frontendtoolbar.php:83
 msgid "Site"
 msgstr "Sito"
 
 #: src/class-assets.php:198
 #: src/class-assets.php:252
+#: src/class-frontendtoolbar.php:86
 msgid "Account"
 msgstr "Account"
 
@@ -234,11 +229,12 @@ msgstr "Altri strumenti"
 
 #: src/class-assets.php:251
 #: src/class-chrome.php:262
+#: src/class-frontendtoolbar.php:85
 msgid "From other plugins"
 msgstr "Da altri plugin"
 
 #: src/class-chrome.php:277
-#: src/class-frontendtoolbar.php:158
+#: src/class-frontendtoolbar.php:171
 msgid "Adminlume preferences"
 msgstr "Preferenze Adminlume"
 
@@ -270,13 +266,14 @@ msgid "Notifications: %s"
 msgstr "Notifiche: %s"
 
 #. translators: %s: Text typed into the command palette.
-#: src/class-frontendtoolbar.php:81
+#: src/class-frontendtoolbar.php:94
 #, php-format
 msgid "Search the site for “%s”"
 msgstr "Cerca «%s» nel sito"
 
 #: src/class-assets.php:244
-#: src/class-frontendtoolbar.php:137
+#: src/class-frontendtoolbar.php:80
+#: src/class-frontendtoolbar.php:150
 msgid "Search"
 msgstr "Cerca"
 
@@ -289,14 +286,17 @@ msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
 #: src/class-assets.php:245
+#: src/class-frontendtoolbar.php:84
 msgid "Notifications"
 msgstr "Notifiche"
 
 #: src/class-assets.php:247
+#: src/class-frontendtoolbar.php:81
 msgid "Menu"
 msgstr "Menu"
 
 #: src/class-assets.php:248
+#: src/class-frontendtoolbar.php:82
 msgid "Close"
 msgstr "Chiudi"
 
@@ -446,3 +446,12 @@ msgstr "Fine"
 #: src/class-assets.php:263
 msgid "Filters"
 msgstr "Filtri"
+
+#: src/class-frontendtoolbar.php:76
+msgid "Admin toolbar"
+msgstr "Barra di amministrazione"
+
+#: src/class-frontendtoolbar.php:78
+msgctxt "front-end bar: edit the current page"
+msgid "Edit"
+msgstr "Modifica"

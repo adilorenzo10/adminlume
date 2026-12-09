@@ -1,499 +1,406 @@
-/* Adminlume: authenticated frontend toolbar only, independent of the theme. */
-html:has(> body.nzm-frontend-toolbar) {
+/*
+ * Adminlume front-end bar: the same floating bar and sheets as the phone
+ * layout in wp-admin, on every screen size. frontend-toolbar.js builds it from
+ * the native toolbar's links. html.ra-front is set in the document head, so
+ * the native top toolbar is hidden before the page renders; without
+ * JavaScript neither class is set and the native toolbar is left untouched.
+ */
+html.ra-front {
   margin-top: 0 !important;
   --wp-admin--admin-bar--height: 0px;
   scroll-padding-bottom: 96px;
 }
-body.nzm-frontend-toolbar #wpadminbar {
-  position: fixed !important;
-  top: auto !important;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  left: 16px;
-  right: 16px;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  min-width: 0;
-  height: auto;
-  min-height: 56px;
-  margin: 0 auto;
-  padding: 7px 10px;
+html.ra-front #wpadminbar { display: none !important; }
+
+.ra-front-bar,
+.ra-front-show,
+.ra-front-sheet {
   box-sizing: border-box;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 22px;
-  background: transparent;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 26%), inset 0 1px 0 rgb(255 255 255 / 13%);
-  color: #eee;
-  isolation: isolate;
-  overflow: visible;
-  z-index: 99999;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-body.nzm-frontend-toolbar #wpadminbar[hidden],
-body.nzm-frontend-toolbar #ra-dock-show[hidden] { display: none !important; }
-body.nzm-frontend-toolbar #wpadminbar #ra-dock-hide,
-body.nzm-frontend-toolbar #ra-dock-show {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  width: auto;
-  height: 38px;
-  padding: 0 10px;
-  margin: 0;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 10px;
-  background: rgb(255 255 255 / 4%);
-  color: #eee;
-  font: 500 12px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  cursor: pointer;
-  box-sizing: border-box;
-}
-body.nzm-frontend-toolbar #wpadminbar #ra-dock-hide { order: 2; font-size: 12px; line-height: 20px; }
-body.nzm-frontend-toolbar #wpadminbar #ra-dock-hide .ra-dock-hide-label { font: inherit; }
-body.nzm-frontend-toolbar #wpadminbar #ra-dock-hide:hover { background: rgb(255 255 255 / 11%); border-color: rgb(255 255 255 / 24%); color: #fff; }
-body.nzm-frontend-toolbar .ra-dock-visibility:focus-visible { outline: 2px solid #ff874d; outline-offset: 3px; }
-body.nzm-frontend-toolbar #wpadminbar #ra-dock-hide svg,
-body.nzm-frontend-toolbar #ra-dock-show svg { display: block; flex: 0 0 18px; width: 18px; height: 18px; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #ra-dock-hide { width: 28px; padding: 0; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact .ra-dock-hide-label { display: none; }
-body.nzm-frontend-toolbar #ra-dock-show {
+.ra-front-bar *,
+.ra-front-sheet * { box-sizing: border-box; }
+.ra-front-bar[hidden],
+.ra-front-show[hidden],
+.ra-front-sheet[hidden] { display: none !important; }
+
+/* The bar: a floating rounded pill, centred above the content. */
+.ra-front-bar {
   position: fixed;
-  bottom: max(20px, env(safe-area-inset-bottom));
   left: 50%;
-  transform: translateX(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 16px;
-  background: rgb(24 24 24 / 94%);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 26%);
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   z-index: 99999;
-}
-/* This control sits over the site, not over the dock's dark background. */
-body.nzm-frontend-toolbar #ra-dock-show:hover,
-body.nzm-frontend-toolbar #ra-dock-show:focus-visible,
-body.nzm-frontend-toolbar #ra-dock-show:active {
-  background: #292929;
-  border-color: rgb(255 255 255 / 24%);
-  color: #fff;
-}
-body.nzm-frontend-toolbar #wpadminbar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(rgb(36 36 36 / 94%), rgb(9 9 9 / 94%));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  pointer-events: none;
-  z-index: -1;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar,
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  float: none;
-  width: auto;
+  width: max-content;
+  max-width: calc(100% - 24px);
   margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar { gap: 12px; }
-body.nzm-frontend-toolbar #wpadminbar #wp-admin-bar-root-default { order: 0; }
-body.nzm-frontend-toolbar #wpadminbar #wp-admin-bar-top-secondary { order: 1; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > li {
-  position: relative;
-  display: block;
-  float: none;
-  flex: 0 0 auto;
-  margin: 0;
-  padding: 0;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > li > .ab-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  width: auto;
-  height: 38px;
-  margin: 0;
-  padding: 0 10px;
-  box-sizing: border-box;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 10px;
-  background: rgb(255 255 255 / 4%);
-  color: #eee;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 20px;
-  white-space: nowrap;
-  text-decoration: none;
-  transition: background-color .16s ease, border-color .16s ease;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > li > .ab-item:hover,
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > li.nzm-open > .ab-item {
-  background: rgb(255 255 255 / 11%);
-  border-color: rgb(255 255 255 / 24%);
-  color: #fff;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar :is(#wp-admin-bar-root-default, #wp-admin-bar-top-secondary) > li > .ab-item .ab-icon {
-  position: static;
-  display: block;
-  float: none;
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  margin: 0;
-  font-size: 18px;
-  line-height: 18px;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-item .ab-icon::before,
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-item::before {
-  position: static;
-  float: none;
-  margin: 0;
-  padding: 0;
-  color: inherit;
-  font-size: 18px;
-  line-height: 18px;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-label {
-  height: auto;
-  border-radius: 5px;
-  color: inherit;
-  font-size: 12px;
-  line-height: 20px;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-wp-logo > .ab-item,
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-site-name > .ab-item,
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-my-account > .ab-item {
-  background: transparent;
-  border-color: transparent;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-admin-bar-site-name > .ab-item::before { display: none !important; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-site-name > .ab-item {
-  max-width: 170px;
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 36px;
-  text-indent: 0;
-  padding-inline: 4px;
-  font-size: 13px;
-  font-weight: 600;
-}
-/* Keep the native favicon inline, including with theme block-image rules and
-   WordPress's mobile toolbar positioning. Preserve the title's ellipsis. */
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-site-name > .ab-item > img.site-icon {
-  position: static;
-  display: inline-block;
-  float: none;
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  min-height: 20px;
-  max-width: 20px;
-  max-height: 20px;
-  margin: 0;
-  margin-inline-end: 6px;
-  vertical-align: middle;
-  border-radius: 2px;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-woocommerce-site-visibility-badge { padding: 0; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-woocommerce-site-visibility-badge > .ab-item {
-  height: 24px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 6px;
-  background: #e6f2e8;
-  color: #00450c;
-  font-size: 11px;
-  line-height: 24px;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-woocommerce-site-visibility-badge:not(.woocommerce-site-status-badge-live) > .ab-item { background: #fff2c6; color: #5e4300; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-edit > .ab-item {
-  background: #ff4b0b;
-  border-color: #ff641f;
-  color: #fff;
-  box-shadow: 0 3px 12px rgb(255 75 11 / 16%);
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-edit > .ab-item:hover { background: #e83e00; }
-body.nzm-frontend-toolbar #wpadminbar #wp-admin-bar-my-account > .ab-item img.avatar {
-  order: -1;
-  width: 26px;
-  height: 26px;
-  border: 1px solid rgb(255 255 255 / 16%);
-  border-radius: 50%;
-  margin: 0 3px 0 0;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-nzm-toolbar-dashboard,
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-my-account {
-  margin-inline-start: 8px;
-  padding-inline-start: 12px;
-  border-inline-start: 1px solid rgb(255 255 255 / 18%);
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .menupop > .ab-sub-wrapper {
-  display: none !important;
-  position: fixed !important;
-  top: var(--nzm-menu-top, auto) !important;
-  left: var(--nzm-menu-left, 16px) !important;
-  right: auto !important;
-  bottom: auto !important;
-  min-width: 180px;
-  width: 220px;
-  max-width: calc(100vw - 24px);
-  max-height: var(--nzm-menu-max-height, calc(100dvh - 110px));
-  margin: 0 !important;
   padding: 6px;
-  box-sizing: border-box;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  border: 1px solid rgb(255 255 255 / 16%);
-  border-radius: 13px;
-  background: #202020;
-  box-shadow: 0 10px 36px rgb(0 0 0 / 32%);
-  z-index: 100001;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--ra-chrome-bg, #000) 86%, transparent);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 28%), 0 2px 6px rgb(0 0 0 / 18%);
+  color: var(--ra-chrome-text, #dedede);
+  transform: translateX(-50%);
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
 }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .menupop.nzm-open > .ab-sub-wrapper { display: block !important; }
-/* Functional native links/menus remain available if the enhancement script is blocked. */
-body.nzm-frontend-toolbar #wpadminbar:not(.nzm-dock-ready) #wp-toolbar,
-body.nzm-frontend-toolbar #wpadminbar:not(.nzm-dock-ready) #wp-toolbar > .ab-top-menu { flex-wrap: wrap; justify-content: center; }
-body.nzm-frontend-toolbar #wpadminbar:not(.nzm-dock-ready) #wp-toolbar .menupop > .ab-sub-wrapper {
-  position: absolute !important;
-  top: auto !important;
-  bottom: calc(100% + 8px) !important;
-  left: 0 !important;
-}
-body.nzm-frontend-toolbar #wpadminbar:not(.nzm-dock-ready) #wp-toolbar .menupop:hover > .ab-sub-wrapper,
-body.nzm-frontend-toolbar #wpadminbar:not(.nzm-dock-ready) #wp-toolbar .menupop:focus-within > .ab-sub-wrapper { display: block !important; }
-body.nzm-frontend-toolbar #wpadminbar .ab-submenu { background: transparent; padding: 0; margin: 0; }
-/* Neutralize native group offsets (notably appearance's -12px margin). */
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-sub-wrapper ul.ab-submenu {
-  margin: 0;
-  padding: 0;
-  background: transparent;
-}
-body.nzm-frontend-toolbar #wpadminbar .ab-submenu > li { display: block; float: none; margin: 0; padding: 0; }
-body.nzm-frontend-toolbar #wpadminbar #nzm-toolbar-overflow > #wp-admin-bar-comments { display: block; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu .ab-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: auto;
-  width: auto;
-  min-width: 0;
-  max-width: none;
-  min-height: 34px;
-  padding: 6px 10px;
-  box-sizing: border-box;
-  border-radius: 7px;
-  background: transparent;
-  color: #ddd;
-  font-size: 12px;
-  line-height: 20px;
-  white-space: nowrap;
-  text-indent: 0;
-  text-align: start;
-  justify-content: flex-start;
-  overflow: visible;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu .ab-item::before {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  text-indent: 0;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu .ab-icon {
-  position: static;
-  float: none;
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  padding: 0;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-icon {
-  font-size: 18px !important;
-  line-height: 18px !important;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-icon::before {
-  top: 0 !important;
-  width: 18px;
-  height: 18px !important;
-  font-size: 18px !important;
-  line-height: 18px !important;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu .ab-label {
-  display: inline-flex;
-  position: static;
-  clip-path: none;
-  width: auto;
-  height: auto;
-  margin: 0;
-  overflow: visible;
-  color: inherit;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-comments .ab-label {
-  min-width: 20px;
-  padding: 0 5px;
-  box-sizing: border-box;
-  justify-content: center;
-  background: rgb(255 255 255 / 12%);
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu #adminbarsearch { height: auto; width: 100%; padding: 0; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu #adminbarsearch::before { top: 6px; left: 6px; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu #adminbarsearch .adminbar-input {
-  width: 100%;
-  height: 32px;
-  margin: 0;
-  padding: 0 8px 0 30px;
-  box-sizing: border-box;
-  border-radius: 6px;
-  background: #333;
-  color: #fff;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu a.ab-item:hover,
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu a.ab-item:focus {
-  background: #393939;
-  color: #fff;
-}
-/* Core reserves 88px for a large avatar; this compact popup has no such column. */
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-my-account #wp-admin-bar-user-actions {
-  width: auto;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-my-account #wp-admin-bar-user-actions > li {
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-user-info > .ab-item {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  white-space: normal;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-user-info > .ab-item > span {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  line-height: 20px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-user-info .display-name:not(.edit-profile) { color: #fff; font-weight: 600; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-user-info :is(.username, .edit-profile) { color: #bbb; font-size: 12px; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-my-account > .ab-item:hover,
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-my-account.nzm-open > .ab-item {
-  background: rgb(255 255 255 / 10%);
-  border-color: rgb(255 255 255 / 18%);
-}
-body.nzm-frontend-toolbar #wpadminbar #wp-admin-bar-user-info .avatar { display: none; }
-body.nzm-frontend-toolbar #wpadminbar #wp-admin-bar-user-info { height: auto; margin: 0; }
-body.nzm-frontend-toolbar #wpadminbar :is(a, button, input):focus-visible { outline: 2px solid #ffb28e; outline-offset: -2px; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-nzm-toolbar-more { display: none; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-has-overflow #wp-toolbar > .ab-top-menu > #wp-admin-bar-nzm-toolbar-more { display: block; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-toolbar { gap: 4px; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-admin-bar-site-name > .ab-item { max-width: 112px; font-size: 12px; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-toolbar > .ab-top-menu > #wp-admin-bar-my-account { border: 0; padding: 0; margin: 0; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-admin-bar-my-account > .ab-item { font-size: 0; gap: 0; padding: 0 4px; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-admin-bar-my-account .display-name { display: none; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-admin-bar-my-account .nzm-account-greeting { display: none; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-admin-bar-edit > .ab-item { max-width: 135px; overflow: hidden; text-overflow: ellipsis; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-admin-bar-nzm-toolbar-more .nzm-more-label { display: none; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > li[hidden] { display: none; }
-@media (max-width: 600px) {
-  body.nzm-frontend-toolbar #wpadminbar { left: 8px; right: 8px; max-width: calc(100% - 16px); padding: 6px; min-height: 50px; border-radius: 18px; }
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar,
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu { gap: 2px; }
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > li > .ab-item { height: 36px; padding-inline: 7px; }
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-site-name > .ab-item { width: 88px; max-width: 88px; line-height: 34px; }
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-wp-logo > .ab-item { padding-inline: 3px; }
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-edit > .ab-item { max-width: 112px; font-size: 11px; }
-}
-@media (max-width: 420px) {
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-edit > .ab-item { font-size: 0; width: 36px; padding-inline: 8px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  body.nzm-frontend-toolbar #wpadminbar * { transition: none !important; }
+.ra-front-bar.ra-front-away {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, calc(100% + 28px));
 }
 
-/* Command palette trigger: a real button inside the native node wrapper. */
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-adminlume-dock-search > .ab-item { padding: 0; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ra-dock-search {
+.ra-front-list {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 100%;
+  gap: 2px;
   margin: 0;
-  padding: 0 8px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.ra-front-list > li {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ra-front-list > li::before,
+.ra-front-list > li::marker { content: none; }
+
+.ra-front-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 76px;
+  height: 52px;
+  margin: 0;
+  padding: 0 2px;
   border: 0;
-  border-radius: inherit;
+  border-radius: 20px;
   background: transparent;
+  box-shadow: none;
   color: inherit;
-  font: inherit;
+  font: 500 11px/14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -.01em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ra-front-item:is(:hover, :focus, :active, :visited) {
+  color: inherit;
+  text-decoration: none;
+  box-shadow: none;
+}
+.ra-front-item:hover { background: var(--ra-chrome-hover, #353535); color: var(--ra-chrome-strong, #fff); }
+.ra-front-item:focus { outline: none; }
+.ra-front-item:focus-visible { outline: 2px solid var(--ra-chrome-focus, #aaa); outline-offset: -2px; }
+.ra-front-item:active { background: var(--ra-chrome-hover, #353535); transform: scale(.97); }
+.ra-front-item[aria-expanded="true"] {
+  background: rgb(255 255 255 / 14%);
+  color: var(--ra-chrome-strong, #fff);
+}
+
+.ra-front-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ra-front-icon {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: var(--ra-front-icon) center / contain no-repeat;
+  mask: var(--ra-front-icon) center / contain no-repeat;
+}
+.ra-front-avatar {
+  display: block;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  max-width: none;
+  margin: -1px 0;
+  padding: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ra-front-dashboard { --ra-front-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'/%3E%3C/svg%3E"); }
+.ra-front-edit { --ra-front-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z'/%3E%3Cpath d='m13.5 6.5 4 4'/%3E%3C/svg%3E"); }
+.ra-front-create { --ra-front-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='5'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E"); }
+.ra-front-search { --ra-front-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); }
+.ra-front-menu { --ra-front-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E"); }
+
+.ra-front-badge {
+  position: absolute;
+  top: 3px;
+  left: calc(50% + 5px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 2px solid var(--ra-chrome-bg, #000);
+  border-radius: 9px;
+  background: #d63638;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+}
+
+/* Shown in place of the hidden bar. */
+.ra-front-show {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 99999;
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--ra-chrome-bg, #000) 86%, transparent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 26%);
+  color: var(--ra-chrome-text, #dedede);
+  cursor: pointer;
+  transform: translateX(-50%);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+}
+.ra-front-show::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ra-front-show:hover { color: var(--ra-chrome-strong, #fff); }
+.ra-front-show:focus { outline: none; }
+.ra-front-show:focus-visible { outline: 2px solid var(--ra-chrome-focus, #aaa); outline-offset: 2px; }
+
+/* Sheets: a white panel anchored above the bar. */
+.ra-front-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 100050;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: #1d2327;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.ra-front-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 10 12 / 45%);
+}
+.ra-front-sheet-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100dvh - 120px);
+  margin-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+  color: #1d2327;
+  text-align: start;
+}
+.ra-front-sheet-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px 4px 20px;
+}
+.ra-front-sheet-title {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: 650 16px/24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ra-front-sheet-close {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  color: #50575e;
   cursor: pointer;
 }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ra-dock-search:focus-visible { outline: 2px solid #ffb28e; outline-offset: -2px; }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ra-dock-search-icon {
+.ra-front-sheet-close:hover { background: #f0f0f1; color: #1d2327; }
+.ra-front-sheet-close::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ra-front-sheet-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ra-front-sheet-section {
+  margin: 10px 12px 2px;
+  padding: 0;
+  color: #646970;
+  font: 600 12px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ra-front-sheet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ra-front-sheet-list > li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ra-front-sheet-list > li::before,
+.ra-front-sheet-list > li::marker { content: none; }
+.ra-front-sheet-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  color: #1d2327;
+  font: 400 15px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: normal;
+  text-align: start;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+}
+.ra-front-sheet-link:is(:hover, :active, :focus, :visited) { color: #1d2327; text-decoration: none; box-shadow: none; }
+.ra-front-sheet-link:is(:hover, :active) { background: #f0f0f1; }
+.ra-front-sheet-link:focus { outline: none; }
+.ra-front-sheet-link:focus-visible { outline: 2px solid var(--ra-accent, #303030); outline-offset: -2px; }
+.ra-front-sheet-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ra-front-sheet-sub { min-height: 40px; padding-inline-start: 28px; color: #50575e; font-size: 14px; }
+.ra-front-sheet-sub:is(:hover, :active, :focus, :visited) { color: #1d2327; }
+.ra-front-sheet-nested[hidden] { display: none; }
+.ra-front-sheet-chevron {
   flex: 0 0 16px;
   width: 16px;
   height: 16px;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: #646970;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 160ms ease;
 }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ra-dock-search-kbd {
-  padding: 0 5px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 5px;
-  background: transparent;
-  color: #bbb;
-  font: 600 10.5px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+.ra-front-sheet-toggle[aria-expanded="true"] .ra-front-sheet-chevron { transform: rotate(180deg); }
+.ra-front-sheet-link.ra-front-sheet-danger,
+.ra-front-sheet-link.ra-front-sheet-danger:is(:hover, :active, :focus, :visited) { color: #b32d2e; }
+.ra-front-sheet-detail {
+  flex: 0 0 auto;
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 11px;
+  background: #d63638;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
 }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-toolbar :is(.ra-dock-search-label, .ra-dock-search-kbd) { display: none; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-compact #wp-toolbar .ra-dock-search { padding: 0 10px; }
+body.ra-front-sheet-open { overflow: hidden; }
 
-/* Slide away at the end of the page so the last content stays visible. */
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-ready { transition: transform .18s ease-out, opacity .18s ease-out; }
-body.nzm-frontend-toolbar #wpadminbar.nzm-dock-away {
-  transform: translateY(calc(100% + 28px));
-  opacity: 0;
-  pointer-events: none;
+/* Phones: the bar spans the width, like the wp-admin bar; sheets rise from the edge. */
+@media (max-width: 782px) {
+  .ra-front-bar {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: 520px;
+    margin: 0 auto;
+    transform: none;
+  }
+  .ra-front-bar.ra-front-away { transform: translateY(calc(100% + 24px)); }
+  .ra-front-list { gap: 0; }
+  .ra-front-list > li { flex: 1 1 0; }
+  .ra-front-item { width: 100%; padding: 0 1px; font-size: 10px; line-height: 13px; }
+  .ra-front-item:hover { background: transparent; color: inherit; }
+  .ra-front-item[aria-expanded="true"] { background: rgb(255 255 255 / 14%); color: var(--ra-chrome-strong, #fff); }
+  .ra-front-show { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .ra-front-sheet-panel {
+    width: 100%;
+    max-width: none;
+    max-height: 75dvh;
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 25%);
+  }
+  .ra-front-sheet-link { min-height: 48px; }
 }
 
-/*
- * Account: WordPress's mobile toolbar rules (max-width: 782px) shrink the link
- * and position the avatar absolutely outside it. Keep the avatar in the flow.
- */
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-my-account > .ab-item {
-  width: auto;
-  min-width: 38px;
-  text-indent: 0;
-  justify-content: center;
+@media (prefers-reduced-motion: no-preference) {
+  .ra-front-sheet:not([hidden]) .ra-front-sheet-panel { animation: ra-front-sheet-in 180ms ease-out; }
+  .ra-front-sheet:not([hidden]) .ra-front-sheet-backdrop { animation: ra-front-sheet-fade 180ms ease-out; }
 }
-body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-my-account > .ab-item img.avatar {
-  position: static;
-  display: block;
-  flex: 0 0 26px;
-}
-
-/* Touch input: primary dock controls meet a 44px target. */
-@media (pointer: coarse) {
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > li > .ab-item,
-  body.nzm-frontend-toolbar #wpadminbar #ra-dock-hide { height: 44px; min-width: 44px; }
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar > .ab-top-menu > #wp-admin-bar-woocommerce-site-visibility-badge > .ab-item { height: 24px; min-width: 0; }
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar #wp-admin-bar-site-name > .ab-item { line-height: 44px; }
-  body.nzm-frontend-toolbar #wpadminbar #wp-toolbar .ab-submenu .ab-item { min-height: 44px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  body.nzm-frontend-toolbar #wpadminbar.nzm-dock-ready { transition: none; }
+  .ra-front-bar,
+  .ra-front-item { transition: none; }
+  .ra-front-item:active { transform: none; }
+}
+@keyframes ra-front-sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes ra-front-sheet-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (forced-colors: active) {
+  .ra-front-bar,
+  .ra-front-show,
+  .ra-front-sheet-panel { border: 1px solid CanvasText; }
+  .ra-front-icon,
+  .ra-front-show::before,
+  .ra-front-sheet-close::before { background: CanvasText; }
+  .ra-front-item[aria-expanded="true"] { outline: 2px solid Highlight; }
 }

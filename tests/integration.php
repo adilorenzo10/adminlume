@@ -242,6 +242,12 @@ try {
 	$frontend->nodes( $front_bar );
 	$check( (bool) $front_bar->get_node( 'wp-logo' ) && (bool) $front_bar->get_node( 'site-name' ) && (bool) $front_bar->get_node( 'nzm-toolbar-dashboard' ), 'frontend preserves native branding and adds permitted Dashboard' );
 	$check( wp_script_is( 'adminlume-palette', 'enqueued' ) && in_array( 'adminlume-palette', wp_scripts()->registered['rounded-admin-frontend-toolbar']->deps, true ) && wp_style_is( 'adminlume-palette', 'enqueued' ), 'frontend dock loads the shared palette' );
+	$flag = implode( '', (array) wp_scripts()->get_data( 'adminlume-frontend-flag', 'after' ) );
+	$check( wp_script_is( 'adminlume-frontend-flag', 'enqueued' ) && empty( wp_scripts()->registered['adminlume-frontend-flag']->extra['group'] ) && str_contains( $flag, 'classList.add("ra-front")' ), 'frontend bar marks the page in the head so the native toolbar does not flash' );
+	$front_css = implode( '', (array) wp_styles()->get_data( 'rounded-admin-frontend-toolbar', 'after' ) );
+	$check( str_contains( $front_css, 'body.nzm-frontend-toolbar{' ) && str_contains( $front_css, '--ra-chrome-bg:' ), 'frontend bar uses the personal chrome colours' );
+	$dock_data = (string) wp_scripts()->get_data( 'rounded-admin-frontend-toolbar', 'data' );
+	$check( str_contains( $dock_data, '"edit"' ) && str_contains( $dock_data, '"adminMenu"' ) && str_contains( $dock_data, '"storageKey"' ), 'frontend bar receives its labels, admin menu and storage key' );
 	$check( str_contains( (string) $front_bar->get_node( 'adminlume-dock-search' )->title, '<button type="button" class="ra-dock-search"' ), 'frontend dock exposes a palette button' );
 	$dock_bar = new WP_Admin_Bar();
 	$dock_bar->add_node( array( 'id' => 'search', 'title' => 'Search form' ) );

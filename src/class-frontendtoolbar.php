@@ -57,9 +57,14 @@ final class FrontendToolbar {
 		if ( ! self::enabled() ) {
 			return;
 		}
-		remove_action( 'wp_head', '_admin_bar_bump_cb' );
 		$base = dirname( $this->plugin_file ) . '/assets/';
-		wp_enqueue_style( 'rounded-admin-frontend-toolbar', plugins_url( 'assets/css/frontend-toolbar.css', $this->plugin_file ), array( 'admin-bar', 'dashicons' ), Assets::version( $base . 'css/frontend-toolbar.css' ) );
+		wp_enqueue_style( 'rounded-admin-frontend-toolbar', plugins_url( 'assets/css/frontend-toolbar.css', $this->plugin_file ), array( 'admin-bar' ), Assets::version( $base . 'css/frontend-toolbar.css' ) );
+		wp_add_inline_style( 'rounded-admin-frontend-toolbar', 'body.nzm-frontend-toolbar{' . esc_html( safecss_filter_attr( Assets::preference_variables() ) ) . '}' );
+		// Mark the page before it renders so the native top toolbar never flashes;
+		// without JavaScript the native toolbar stays as it is.
+		wp_register_script( 'adminlume-frontend-flag', false, array(), Assets::version( $base . 'js/frontend-toolbar.js' ), false );
+		wp_enqueue_script( 'adminlume-frontend-flag' );
+		wp_add_inline_script( 'adminlume-frontend-flag', 'document.documentElement.classList.add("ra-front");' );
 		Assets::register_palette( $this->plugin_file );
 		wp_enqueue_style( 'adminlume-palette' );
 		wp_enqueue_script( 'rounded-admin-frontend-toolbar', plugins_url( 'assets/js/frontend-toolbar.js', $this->plugin_file ), array( 'admin-bar', 'adminlume-palette' ), Assets::version( $base . 'js/frontend-toolbar.js' ), true );
@@ -68,21 +73,29 @@ final class FrontendToolbar {
 			'rounded-admin-frontend-toolbar',
 			'roundedAdminDock',
 			array(
-				'more'       => __( 'More actions', 'adminlume' ),
-				'comments'   => __( 'Comments', 'adminlume' ),
-				'hide'       => __( 'Hide admin toolbar', 'adminlume' ),
-				'hideLabel'  => __( 'Hide', 'adminlume' ),
-				'show'       => __( 'Show admin toolbar', 'adminlume' ),
-				'storageKey' => 'rounded-admin-dock-' . get_current_blog_id() . '-' . get_current_user_id(),
-				'palette'    => array_merge(
+				'nav'           => __( 'Admin toolbar', 'adminlume' ),
+				'dashboard'     => __( 'Dashboard', 'adminlume' ),
+				'edit'          => _x( 'Edit', 'front-end bar: edit the current page', 'adminlume' ),
+				'create'        => __( 'Create', 'adminlume' ),
+				'search'        => __( 'Search', 'adminlume' ),
+				'menu'          => __( 'Menu', 'adminlume' ),
+				'close'         => __( 'Close', 'adminlume' ),
+				'site'          => __( 'Site', 'adminlume' ),
+				'notifications' => __( 'Notifications', 'adminlume' ),
+				'otherTools'    => __( 'From other plugins', 'adminlume' ),
+				'account'       => __( 'Account', 'adminlume' ),
+				'hide'          => __( 'Hide admin toolbar', 'adminlume' ),
+				'show'          => __( 'Show admin toolbar', 'adminlume' ),
+				'storageKey'    => 'rounded-admin-dock-' . get_current_blog_id() . '-' . get_current_user_id(),
+				'palette'       => array_merge(
 					Assets::palette_strings(),
 					array(
 						/* translators: %s: Text typed into the command palette. */
 						'searchSite' => __( 'Search the site for “%s”', 'adminlume' ),
 					)
 				),
-				'searchUrl'  => home_url( '/' ),
-				'menu'       => self::menu_for_script( is_array( $menu ) ? $menu : array() ),
+				'searchUrl'     => home_url( '/' ),
+				'adminMenu'     => self::menu_for_script( is_array( $menu ) ? $menu : array() ),
 			)
 		);
 	}
