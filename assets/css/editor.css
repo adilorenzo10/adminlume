@@ -1,0 +1,139 @@
+/*
+ * Adminlume: block editor and Site Editor. WordPress keeps its own editor
+ * layout, panels and behavior; only colors, corners and the header chrome are
+ * aligned with the rest of the admin. Scoped to editor screens; the canvas
+ * iframe (the site's own styles) is never touched.
+ */
+
+/* The accent replaces the admin color scheme, as on classic screens.
+   --ra-editor-* values are set inline from the personal preferences. Since
+   WordPress 7.2 the design-system root provider writes the scheme colors in
+   its own inline style, so they are overridden there with !important. */
+body.rounded-admin.block-editor-page,
+body.rounded-admin.block-editor-page [data-wpds-root-provider] {
+  --wp-admin-theme-color: var(--ra-editor-accent) !important;
+  --wp-admin-theme-color--rgb: var(--ra-editor-accent-rgb) !important;
+  --wp-admin-theme-color-darker-10: var(--ra-editor-accent-10) !important;
+  --wp-admin-theme-color-darker-10--rgb: var(--ra-editor-accent-10-rgb) !important;
+  --wp-admin-theme-color-darker-20: var(--ra-editor-accent-20) !important;
+  --wp-admin-theme-color-darker-20--rgb: var(--ra-editor-accent-20-rgb) !important;
+  --wpds-color-background-interactive-brand-strong: var(--ra-editor-accent) !important;
+  --wpds-color-background-interactive-brand-strong-active: var(--ra-editor-accent-10) !important;
+  --wpds-color-background-interactive-brand-weak-active: var(--ra-editor-tint-14) !important;
+  --wpds-color-background-surface-brand: var(--ra-editor-tint-10) !important;
+  --wpds-color-background-thumb-brand: var(--ra-editor-accent) !important;
+  --wpds-color-background-thumb-brand-active: var(--ra-editor-accent) !important;
+  --wpds-color-foreground-interactive-brand: var(--ra-editor-accent) !important;
+  --wpds-color-foreground-interactive-brand-active: var(--ra-editor-accent-20) !important;
+  --wpds-color-foreground-interactive-brand-strong: var(--ra-editor-accent-text) !important;
+  --wpds-color-foreground-interactive-brand-strong-active: var(--ra-editor-accent-text) !important;
+  --wpds-color-stroke-focus: var(--ra-editor-accent) !important;
+  --wpds-color-stroke-interactive-brand: var(--ra-editor-accent) !important;
+  --wpds-color-stroke-interactive-brand-active: var(--ra-editor-accent-20) !important;
+  --wpds-color-stroke-surface-brand: var(--ra-editor-tint-45) !important;
+  --wpds-color-stroke-surface-brand-strong: var(--ra-editor-accent) !important;
+}
+
+/* WordPress 7.2+ corner scale: 8px controls like the rest of the admin, and
+   the personal panel radius for the largest surfaces (dialogs). The rules
+   further down give the same shape to editors without these tokens. */
+body.rounded-admin.block-editor-page,
+body.rounded-admin.block-editor-page [data-wpds-root-provider] {
+  --wpds-border-radius-xs: 4px !important;
+  --wpds-border-radius-sm: 8px !important;
+  --wpds-border-radius-md: 10px !important;
+  --wpds-border-radius-lg: 12px !important;
+  --wpds-border-radius-xl: var(--ra-radius, 16px) !important;
+}
+
+/* Header: a calm bar with rounded controls. */
+body.rounded-admin.block-editor-page .editor-header {
+  border-bottom: 1px solid #e4e4e4;
+  box-shadow: none;
+}
+body.rounded-admin.block-editor-page .editor-header .components-button {
+  border-radius: 8px;
+}
+body.rounded-admin.block-editor-page .editor-header .components-button.is-primary {
+  color: var(--ra-accent-text, #fff);
+}
+
+/* Back to the admin: the dark tile used for the site link in the sidebar. */
+body.rounded-admin.block-editor-page .editor-header__back-button {
+  padding-inline-start: 4px;
+}
+body.rounded-admin.block-editor-page .editor-header__back-button .components-button.has-icon {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ra-chrome-bg, #000);
+  color: var(--ra-chrome-text, #fff);
+  box-shadow: none;
+}
+body.rounded-admin.block-editor-page .editor-header__back-button .components-button.has-icon:hover {
+  filter: brightness(1.25);
+}
+body.rounded-admin.block-editor-page .editor-header__back-button .components-button.has-icon:focus-visible {
+  outline: 2px solid var(--ra-accent, #303030);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Document title: the pill used by the command field in the workspace header. */
+body.rounded-admin.block-editor-page .editor-document-bar {
+  border-radius: 999px;
+  background: #f1f1f1;
+}
+body.rounded-admin.block-editor-page .editor-document-bar:hover {
+  background: #e8e8e8;
+}
+
+/* Settings and list view panels, popovers, menus and dialogs. */
+body.rounded-admin.block-editor-page .interface-complementary-area .components-button:not(.components-tab-panel__tabs-item) {
+  border-radius: 8px;
+}
+body.rounded-admin.block-editor-page .components-popover:not(.block-editor-block-popover) .components-popover__content,
+body.rounded-admin.block-editor-page .components-dropdown-menu__menu,
+body.rounded-admin.block-editor-page .block-editor-inserter__quick-inserter {
+  border-radius: 12px;
+}
+body.rounded-admin.block-editor-page .components-popover:not(.block-editor-block-popover) .components-popover__content {
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  outline: none;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 14%), 0 2px 6px rgb(0 0 0 / 6%);
+}
+body.rounded-admin.block-editor-page .components-modal__frame {
+  border-radius: var(--ra-radius, 16px);
+}
+body.rounded-admin.block-editor-page .components-snackbar {
+  border-radius: 12px;
+}
+body.rounded-admin.block-editor-page .editor-post-publish-panel {
+  border-inline-start: 1px solid #e4e4e4;
+}
+
+/* Meta boxes below the canvas. */
+body.rounded-admin.block-editor-page .edit-post-meta-boxes-main {
+  border-top: 1px solid #e4e4e4;
+}
+body.rounded-admin.block-editor-page .edit-post-meta-boxes-main .postbox {
+  border-radius: 0;
+}
+
+/* Site Editor: the navigation area uses the personal sidebar background
+   (set only when that background is dark, as the native text is light). */
+body.rounded-admin.site-editor-php .edit-site-layout,
+body.rounded-admin.site-editor-php .edit-site-sidebar-navigation-screen__title-icon {
+  background: var(--ra-editor-hub-bg, #1e1e1e);
+}
+body.rounded-admin.site-editor-php .edit-site-layout__canvas .edit-site-resizable-frame__inner-content {
+  border-radius: 12px;
+}
+
+@media (forced-colors: active) {
+  body.rounded-admin.block-editor-page .editor-header__back-button .components-button.has-icon {
+    border: 1px solid ButtonText;
+  }
+}

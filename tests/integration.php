@@ -147,6 +147,7 @@ try {
 	$check( wp_script_is( 'rounded-admin-topbar', 'enqueued' ) && array( 'adminlume-palette' ) === wp_scripts()->registered['rounded-admin-topbar']->deps && array() === wp_scripts()->registered['adminlume-palette']->deps, 'workspace toolbar depends only on the local palette module' );
 	$check( wp_style_is( 'adminlume-palette', 'enqueued' ), 'admin palette stylesheet is enqueued' );
 	$check( wp_script_is( 'adminlume-mobile', 'enqueued' ) && array( 'rounded-admin-topbar' ) === wp_scripts()->registered['adminlume-mobile']->deps && wp_style_is( 'adminlume-mobile', 'enqueued' ), 'phone layout script and stylesheet load with the workspace toolbar' );
+	$check( ! wp_style_is( 'adminlume-editor', 'enqueued' ), 'classic screens do not load the block editor stylesheet' );
 	$mobile_strings = \Adminlume\Assets::mobile_strings();
 	$summary = \Adminlume\Assets::mobile_summary();
 	$check( array() === array_filter( $summary, static fn( $entry ) => $entry['count'] < 1 || ! str_starts_with( $entry['url'], admin_url() ) || '' === $entry['label'] ), 'phone Dashboard summary lists only non-zero counts with admin links' );
@@ -200,6 +201,11 @@ try {
 	$assets->enqueue();
 	$check( ! wp_script_is( 'rounded-admin-sidebar', 'enqueued' ) && ! wp_script_is( 'rounded-admin-topbar', 'enqueued' ), 'block editor avoids sidebar and workspace toolbar scripts' );
 	$check( ! wp_script_is( 'adminlume-mobile', 'enqueued' ) && ! wp_style_is( 'adminlume-mobile', 'enqueued' ), 'block editor keeps its own phone layout' );
+	$editor_css  = implode( '', (array) wp_styles()->get_data( 'adminlume-editor', 'after' ) );
+	$editor_dark = '#ffffff' === Assets::foreground( $settings->preferences()['chrome_background'] );
+	$check( wp_style_is( 'adminlume-editor', 'enqueued' ) && str_starts_with( $editor_css, 'body.rounded-admin{' ) && 1 === preg_match( '/--ra-editor-accent-rgb:\d{1,3},\d{1,3},\d{1,3};.*--ra-editor-accent-20:#[0-9a-f]{6};.*--ra-editor-tint-45:#[0-9a-f]{6};/', $editor_css ), 'block editor loads the editor stylesheet with accent shades from the preferences' );
+	$check( $editor_dark === str_contains( $editor_css, '--ra-editor-hub-bg:' ), 'Site Editor uses the personal sidebar background only when it is dark' );
+	wp_dequeue_style( 'adminlume-editor' );
 	$editor_bar = new WP_Admin_Bar();
 	$editor_bar->add_node( array( 'id' => 'command-palette', 'title' => 'Commands' ) );
 	$chrome->leading_nodes( $editor_bar );

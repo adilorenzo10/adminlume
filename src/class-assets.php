@@ -169,6 +169,10 @@ final class Assets {
 		if ( $screen && ! $screen->is_block_editor() ) {
 			$this->style( 'adminlume-mobile', 'mobile.css', array( 'rounded-admin' ) );
 		}
+		if ( $screen && $screen->is_block_editor() ) {
+			$this->style( 'adminlume-editor', 'editor.css', array( 'rounded-admin' ) );
+			wp_add_inline_style( 'adminlume-editor', 'body.rounded-admin{' . esc_html( safecss_filter_attr( self::editor_variables() ) ) . '}' );
+		}
 		if ( wp_style_is( 'media-views', 'enqueued' ) ) {
 			$this->enqueue_media();
 		}
@@ -376,6 +380,51 @@ final class Assets {
 			$variables .= '--ra-chrome-' . $key . ':' . $value . ';';
 		}
 		return $variables;
+	}
+
+	/**
+	 * Editor color variables from the validated accent: the block editor's
+	 * components need RGB triplets and darker shades, which CSS cannot derive.
+	 *
+	 * @return string Declarations without a selector.
+	 */
+	public static function editor_variables(): string {
+		$preferences = ( new Settings() )->preferences();
+		$accent      = self::rgb( $preferences['accent'] );
+		$variables   = '--ra-editor-accent-text:' . self::foreground( $preferences['accent'] ) . ';';
+		// Darker shades for hover/active states, with the RGB triplets components use for focus rings.
+		$shades = array(
+			''    => 0,
+			'-10' => 0.1,
+			'-20' => 0.2,
+		);
+		foreach ( $shades as $suffix => $darken ) {
+			$rgb        = array_map( static fn ( int $channel ): int => (int) round( $channel * ( 1 - $darken ) ), $accent );
+			$variables .= sprintf( '--ra-editor-accent%1$s:#%2$02x%3$02x%4$02x;--ra-editor-accent%1$s-rgb:%2$d,%3$d,%4$d;', $suffix, ...$rgb );
+		}
+		// Light tints for selected rows, brand surfaces and their borders.
+		foreach ( array( 10, 14, 45 ) as $amount ) {
+			$rgb        = array_map( static fn ( int $channel ): int => (int) round( 255 - ( 255 - $channel ) * $amount / 100 ), $accent );
+			$variables .= vsprintf( '--ra-editor-tint-' . $amount . ':#%02x%02x%02x;', $rgb );
+		}
+		if ( '#ffffff' === self::foreground( $preferences['chrome_background'] ) ) {
+			$variables .= '--ra-editor-hub-bg:' . $preferences['chrome_background'] . ';';
+		}
+		return $variables;
+	}
+
+	/**
+	 * Red, green and blue channels of a validated three- or six-digit hex color.
+	 *
+	 * @param string $color Hex color with a leading #.
+	 * @return int[] Three channels from 0 to 255.
+	 */
+	private static function rgb( string $color ): array {
+		$hex = ltrim( $color, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		return array_map( 'hexdec', str_split( str_pad( substr( $hex, 0, 6 ), 6, '0' ), 2 ) );
 	}
 
 	/** Restyle media surfaces only after WordPress loads its native media UI. */
