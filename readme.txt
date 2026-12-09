@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.9.1
+Stable tag: 0.10.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -115,6 +115,11 @@ The software is distributed without warranty. See LICENSE for the complete licen
 The software license grants no separate trademark license. Independent forks must not be misleadingly presented as official Dilorsoft releases. See TRADEMARKS.txt in the release package; that policy does not add restrictions to GPL rights or assert trademark registration.
 
 == Changelog ==
+
+= 0.10.0 =
+
+* Style the block editor and Site Editor like the rest of the admin: your accent color for buttons, selections and focus rings, rounded controls and menus, and a dark back-to-admin button. WordPress keeps its own editor layout and the page content is not changed.
+* On WordPress 7.2, the accent and corner radius are applied through the editor's design tokens.
 
 = 0.9.1 =
 
@@ -229,6 +234,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.10.0 =
+
+The block editor and Site Editor now use your Adminlume accent color and rounded controls. Personal preferences are retained.
 
 = 0.9.1 =
 
