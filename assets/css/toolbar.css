@@ -416,9 +416,17 @@ body:is(.rounded-admin, .rounded-admin-toolbar) #wpadminbar .ab-top-menu>li:hove
     opacity: .9;
   }
 
+  /* WordPress 7.2 draws the plus as an SVG that strokes with currentColor. */
   body.rounded-admin #wpadminbar #wp-admin-bar-new-content > .ab-item .ab-label,
+  body.rounded-admin #wpadminbar #wp-admin-bar-new-content > .ab-item .ab-icon,
   body.rounded-admin #wpadminbar #wp-admin-bar-new-content > .ab-item .ab-icon::before {
     color: var(--ra-chrome-bg);
+  }
+
+  body.rounded-admin #wpadminbar #wp-admin-bar-new-content > .ab-item .ab-icon svg {
+    display: block;
+    width: 20px;
+    height: 20px;
   }
 
   /* Icon buttons: notifications and overflow. */
