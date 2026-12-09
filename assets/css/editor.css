@@ -77,6 +77,13 @@ body.rounded-admin.block-editor-page .editor-header a:has(> :is(.button, .button
   height: 32px;
   text-decoration: none;
 }
+/* Narrow phones: the header has no room for them (WordPress already drops
+   Undo and Redo there), and they would slide under the controls on the right. */
+@media (max-width: 599px) {
+  body.rounded-admin.block-editor-page .editor-header__toolbar :is(a:has(> :is(.button, .button-primary, .button-secondary)), .button, .button-primary, .button-secondary) {
+    display: none;
+  }
+}
 
 /* Back to the admin: the dark tile used for the site link in the sidebar. */
 body.rounded-admin.block-editor-page .editor-header__back-button {
