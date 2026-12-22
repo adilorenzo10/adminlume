@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.10.3
+Stable tag: 0.10.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -117,6 +117,16 @@ The software is distributed without warranty. See LICENSE for the complete licen
 The software license grants no separate trademark license. Independent forks must not be misleadingly presented as official Dilorsoft releases. See TRADEMARKS.txt in the release package; that policy does not add restrictions to GPL rights or assert trademark registration.
 
 == Changelog ==
+
+= 0.10.4 =
+
+* Security: the optional private login address can no longer be bypassed with variants of the wp-login.php URL or form requests, and signup requests, password-protected posts and their redirects no longer reveal it. If you use this option, update and then choose a new address.
+* Security plugins that rely on WordPress's is_login() check now recognize the private login address.
+* Administrators can choose which roles start with Adminlume on, for example to leave out customers. Existing sites keep every role on, and saved personal choices are not changed.
+* The WordPress toolbar and notices come back if Adminlume's script is blocked or fails, on the site and on phones.
+* In the phone menu, items from other plugins that run a script work again, and links keep opening in a new tab when they should.
+* The admin menu copy used by the front-end search is saved only when the menu changes, instead of on almost every admin page.
+* Breadcrumb links to some plugin pages no longer lead to an error.
 
 = 0.10.3 =
 
@@ -251,6 +261,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.10.4 =
+
+Security fix for the optional private login address, which could be bypassed or discovered. If you use it, update and then choose a new address. Personal preferences are retained.
 
 = 0.10.3 =
 
