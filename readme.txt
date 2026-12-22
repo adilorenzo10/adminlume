@@ -4,7 +4,7 @@ Tags: admin, dashboard, toolbar, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.10.4
+Stable tag: 0.10.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -117,6 +117,11 @@ The software is distributed without warranty. See LICENSE for the complete licen
 The software license grants no separate trademark license. Independent forks must not be misleadingly presented as official Dilorsoft releases. See TRADEMARKS.txt in the release package; that policy does not add restrictions to GPL rights or assert trademark registration.
 
 == Changelog ==
+
+= 0.10.5 =
+
+* Deleting the plugin from the Plugins screen now removes its data: every user's preferences, the site settings (including the private login address), and saved menu copies. Deactivating or updating keeps everything.
+* A page or post saved with the same address as the private login gets a numbered address, so it stays reachable.
 
 = 0.10.4 =
 
@@ -261,6 +266,10 @@ The software license grants no separate trademark license. Independent forks mus
 * Compatibility fallback for existing Rounded Admin preferences.
 
 == Upgrade Notice ==
+
+= 0.10.5 =
+
+Deleting the plugin now also deletes its data; deactivating or updating keeps it. New pages can no longer take the private login address. Personal preferences are retained.
 
 = 0.10.4 =
 
