@@ -36,6 +36,13 @@ final class Login {
 	private bool $blocked_request = false;
 
 	/**
+	 * Whether this request submits the password of a protected post to wp-login.php.
+	 *
+	 * @var bool
+	 */
+	private bool $postpass_request = false;
+
+	/**
 	 * Store the plugin entry path used to resolve local assets.
 	 *
 	 * @param string $plugin_file Absolute path to the main plugin file.
@@ -207,16 +214,56 @@ final class Login {
 		if ( $plain || untrailingslashit( $path ) === untrailingslashit( $home . $slug ) ) {
 			$this->custom_request = true;
 			$pagenow              = 'wp-login.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Plugins expect the login screen's page name.
+			// is_login() looks for the script name inside the login URL; security plugins rely on it to load here.
+			$_SERVER['SCRIPT_NAME'] = (string) wp_parse_url( self::url( $slug ), PHP_URL_PATH );
 			return;
 		}
 
-		$file = basename( untrailingslashit( $path ) );
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Password-protected posts still post to wp-login.php?action=postpass.
-		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
-		if ( in_array( $file, array( 'wp-login.php', 'wp-register.php' ), true ) && 'postpass' !== $action ) {
-			$this->blocked_request = true;
-			$pagenow               = 'index.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The request is answered as a front-end 404.
+		/*
+		 * The running script decides, because the URL can be written in ways that hide it
+		 * (/wp-login.php/x, //wp-login.php). The URL check covers files that no longer exist.
+		 */
+		$is_login = self::is_running( 'wp-login.php' );
+		$by_url   = in_array( strtolower( basename( untrailingslashit( $path ) ) ), array( 'wp-login.php', 'wp-register.php' ), true );
+		if ( ! $is_login && ! $by_url && ! self::is_running( 'wp-signup.php' ) ) {
+			return;
 		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- Only decides whether core may handle the post password form.
+		if ( $is_login && self::is_postpass( $_GET, $_POST ) ) {
+			$this->postpass_request = true;
+			return;
+		}
+		$this->blocked_request = true;
+		$pagenow               = 'index.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The request is answered as a front-end 404.
+	}
+
+	/**
+	 * Whether a WordPress root script is the one being executed.
+	 *
+	 * @param string $script File name in the WordPress root.
+	 * @return bool True when PHP has loaded the file.
+	 */
+	private static function is_running( string $script ): bool {
+		$file = realpath( ABSPATH . $script );
+		// Case-insensitive file systems also serve /WP-LOGIN.PHP.
+		return false !== $file && in_array( strtolower( $file ), array_map( 'strtolower', get_included_files() ), true );
+	}
+
+	/**
+	 * Whether wp-login.php would handle the request as a protected post's password form.
+	 *
+	 * Mirrors how core picks the action: the body wins over the URL, and "key" or "checkemail" win over both.
+	 *
+	 * @param array<mixed> $get  Query arguments.
+	 * @param array<mixed> $post Body arguments.
+	 * @return bool True only for a real post password submission.
+	 */
+	private static function is_postpass( array $get, array $post ): bool {
+		return 'postpass' === ( $post['action'] ?? $get['action'] ?? '' )
+			&& is_string( $post['post_password'] ?? null )
+			&& ! isset( $get['key'] )
+			&& ! isset( $get['checkemail'] );
 	}
 
 	/** Serve the login screen at the custom address and hide the default entry points. */
@@ -266,6 +313,7 @@ final class Login {
 		$_GET                   = array();
 		$_POST                  = array();
 		$_REQUEST               = array();
+		unset( $_SERVER['PATH_INFO'] );
 		wp();
 		$wp_query->set_404();
 		status_header( 404 );
@@ -300,13 +348,16 @@ final class Login {
 	/**
 	 * Replace a wp-login.php URL while keeping its query arguments.
 	 *
+	 * Protected posts keep the default URL in their form, and the redirect after it is left alone,
+	 * because visitors would otherwise read the custom address there.
+	 *
 	 * @param string      $url    URL to inspect.
 	 * @param string|null $scheme Scheme for the new URL.
 	 * @return string URL.
 	 */
 	private function rewrite( string $url, ?string $scheme = null ): string {
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
-		if ( 'wp-login.php' !== basename( $path ) ) {
+		if ( $this->postpass_request || 'wp-login.php' !== basename( $path ) ) {
 			return $url;
 		}
 		$new   = self::url( self::slug(), $scheme );
@@ -315,6 +366,9 @@ final class Login {
 			return $new;
 		}
 		parse_str( $query, $args );
+		if ( 'postpass' === ( $args['action'] ?? '' ) ) {
+			return $url;
+		}
 		return add_query_arg( urlencode_deep( $args ), $new );
 	}
 
