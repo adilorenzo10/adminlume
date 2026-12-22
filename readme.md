@@ -31,7 +31,7 @@ The interface uses English source strings and supports community translations th
 
 | Preference | Default | Behavior |
 | --- | --- | --- |
-| Enable Adminlume | Enabled | Applies the skin only to the current user. Accounts that never saved preferences get it on. |
+| Enable Adminlume | Enabled | Applies the skin only to the current user. Accounts that never saved preferences get it on, unless an administrator turned the default off for their role. |
 | Sidebar and top bar background | `#000000` | Adjusts the admin header, sidebar, scrollbar track, and workspace corners. Text, icons, search, and interaction states adapt to a light or dark palette. |
 | Accent color | `#303030` | Controls the admin accent independently of the sidebar background. Black or white button text is selected using relative luminance. |
 | Panel corner radius | `16px` | Accepts `8px`, `12px`, or `16px`. |
@@ -44,8 +44,9 @@ Administrators (`manage_options`) see a **Site settings** form under the persona
 
 | Setting | Default | Behavior |
 | --- | --- | --- |
+| On by default for | Every role | Roles whose accounts start with Adminlume on until they save their own preferences. Only roles that are turned off are stored, so roles added later start on. An account with several roles starts on if any of them is on. |
 | Login screen design | Enabled | Restyles the native `wp-login.php` markup with `assets/css/login.css`: site icon and name, a rounded card on desktop, a full-width form on phones, 48px fields and button, and 16px text so iOS does not zoom. |
-| Login address | Empty | A slug such as `my-login` serves the login screen at `/my-login/` (or `/?my-login` without pretty permalinks). Visitors who are not signed in get the theme's 404 page on `wp-login.php` and are sent to `/404/` from `wp-admin`; `admin-ajax.php`, `admin-post.php`, and `wp-login.php?action=postpass` keep working. `site_url`, `network_site_url`, and `wp_redirect` are filtered, so email links and redirects use the new address. Core's `/login`, `/admin`, and `/dashboard` shortcuts are removed. |
+| Login address | Empty | A slug such as `my-login` serves the login screen at `/my-login/` (or `/?my-login` without pretty permalinks). Visitors who are not signed in get the theme's 404 page on `wp-login.php` and are sent to `/404/` from `wp-admin`; `admin-ajax.php`, `admin-post.php`, and the password form of protected posts (`wp-login.php?action=postpass`) keep working, and that form keeps its default URL so it does not reveal the address. `wp-signup.php` also returns 404. `site_url`, `network_site_url`, and `wp_redirect` are filtered, so email links and redirects use the new address. Core's `/login`, `/admin`, and `/dashboard` shortcuts are removed, and `is_login()` is true at the custom address. A public "Log in" link added by a theme or plugin still shows the address. |
 
 The slug must be 3 to 50 lowercase letters, numbers, or hyphens, cannot be a reserved WordPress name, and cannot match an existing public post or page. The custom address is not offered on multisite. Define `ADMINLUME_DISABLE_CUSTOM_LOGIN` as `true` in `wp-config.php` to turn it off without signing in.
 

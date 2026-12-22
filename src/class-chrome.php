@@ -129,6 +129,10 @@ final class Chrome {
 	 * @return string Admin URL.
 	 */
 	public static function submenu_url( string $slug, string $parent_slug ): string {
+		if ( str_starts_with( $slug, 'customize.php' ) ) {
+			// Core adds the current page as "return", which would make the snapshot differ on every screen.
+			return admin_url( remove_query_arg( 'return', html_entity_decode( $slug, ENT_QUOTES, 'UTF-8' ) ) );
+		}
 		$hook = function_exists( 'get_plugin_page_hook' ) ? get_plugin_page_hook( $slug, $parent_slug ) : null;
 		if ( $hook || ! str_contains( $slug, '.php' ) ) {
 			$base = $hook && str_contains( $parent_slug, '.php' ) && 'admin.php' !== $parent_slug ? $parent_slug : 'admin.php';
@@ -403,7 +407,8 @@ final class Chrome {
 	 * @return string Admin URL.
 	 */
 	public static function menu_url( string $slug ): string {
-		return str_contains( $slug, '.php' ) ? admin_url( $slug ) : admin_url( 'admin.php?page=' . rawurlencode( $slug ) );
+		// Plugins may use a file as their menu slug (my-plugin/settings.php); core serves it through admin.php.
+		return str_contains( $slug, '.php' ) ? self::submenu_url( $slug, 'admin.php' ) : admin_url( 'admin.php?page=' . rawurlencode( $slug ) );
 	}
 
 	/**

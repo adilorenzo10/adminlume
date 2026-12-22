@@ -60,7 +60,7 @@ Users of the older GitHub-updater edition (0.3.x) must manually replace it once 
 
 = Does activation change the interface for everyone? =
 
-Yes. Adminlume is on by default for every account that has not saved its preferences. Each user can turn it off for their own account; an explicit choice is kept. The login screen design applies to the whole site, and an administrator can turn it off.
+Yes. Adminlume is on by default for every account that has not saved its preferences. Each user can turn it off for their own account; an explicit choice is kept. In Site settings, an administrator can choose the roles that start with it on, for example to leave out customers. The login screen design applies to the whole site, and an administrator can turn it off.
 
 = How does the custom login address work? =
 

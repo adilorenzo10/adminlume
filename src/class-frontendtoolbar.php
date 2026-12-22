@@ -61,10 +61,10 @@ final class FrontendToolbar {
 		wp_enqueue_style( 'rounded-admin-frontend-toolbar', plugins_url( 'assets/css/frontend-toolbar.css', $this->plugin_file ), array( 'admin-bar' ), Assets::version( $base . 'css/frontend-toolbar.css' ) );
 		wp_add_inline_style( 'rounded-admin-frontend-toolbar', 'body.nzm-frontend-toolbar{' . esc_html( safecss_filter_attr( Assets::preference_variables() ) ) . '}' );
 		// Mark the page before it renders so the native top toolbar never flashes;
-		// without JavaScript the native toolbar stays as it is.
+		// without JavaScript, or if the bar's script does not run, the native toolbar stays.
 		wp_register_script( 'adminlume-frontend-flag', false, array(), Assets::version( $base . 'js/frontend-toolbar.js' ), false );
 		wp_enqueue_script( 'adminlume-frontend-flag' );
-		wp_add_inline_script( 'adminlume-frontend-flag', 'document.documentElement.classList.add("ra-front");' );
+		wp_add_inline_script( 'adminlume-frontend-flag', 'document.documentElement.classList.add("ra-front");' . Assets::fallback_script( 'ra-front', 'ra-front-ready' ) );
 		Assets::register_palette( $this->plugin_file );
 		wp_enqueue_style( 'adminlume-palette' );
 		wp_enqueue_script( 'rounded-admin-frontend-toolbar', plugins_url( 'assets/js/frontend-toolbar.js', $this->plugin_file ), array( 'admin-bar', 'adminlume-palette' ), Assets::version( $base . 'js/frontend-toolbar.js' ), true );

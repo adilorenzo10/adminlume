@@ -78,6 +78,14 @@ try {
 	$assets = new Assets( WP_PLUGIN_DIR . '/adminlume/adminlume.php' );
 	set_current_screen( 'dashboard' );
 	$check( $settings->preferences()['enabled'], 'accounts without saved preferences get Adminlume by default' );
+	$default_off = static fn() => array( 'default_off_roles' => array( 'subscriber' ) );
+	add_filter( 'pre_option_' . Login::OPTION, $default_off );
+	$check( ! $settings->preferences()['enabled'], 'an administrator can turn the default off for a role' );
+	$check( Settings::default_enabled( array( 'subscriber', 'editor' ) ) && Settings::default_enabled( array( 'new-role' ) ) && Settings::default_enabled( array() ), 'the default stays on for other, new, and mixed roles' );
+	update_user_meta( $user_id, Settings::META_KEY, array( 'enabled' => true ) );
+	$check( $settings->preferences()['enabled'], 'a saved personal choice wins over the role default' );
+	delete_user_meta( $user_id, Settings::META_KEY );
+	remove_filter( 'pre_option_' . Login::OPTION, $default_off );
 	update_user_meta( $user_id, Settings::LEGACY_META_KEY, array( 'enabled' => true, 'accent' => '#123456', 'radius' => 12 ) );
 	$check( $settings->preferences()['enabled'] && '#123456' === $settings->preferences()['accent'], 'legacy Rounded Admin preferences survive renaming' );
 	update_user_meta( $user_id, Settings::META_KEY, array( 'enabled' => false ) );
@@ -152,7 +160,7 @@ try {
 	$summary = \Adminlume\Assets::mobile_summary();
 	$check( array() === array_filter( $summary, static fn( $entry ) => $entry['count'] < 1 || ! str_starts_with( $entry['url'], admin_url() ) || '' === $entry['label'] ), 'phone Dashboard summary lists only non-zero counts with admin links' );
 	$check( admin_url() === $mobile_strings['dashboardUrl'] && str_contains( $mobile_strings['notices'], '%d' ) && '' !== $mobile_strings['noticesOne'], 'phone layout receives a local Dashboard URL and notice labels' );
-	$check( wp_script_is( 'adminlume-mobile-early', 'enqueued' ) && ! wp_scripts()->get_data( 'adminlume-mobile-early', 'group' ) && str_contains( implode( '', (array) wp_scripts()->get_data( 'adminlume-mobile-early', 'after' ) ), "classList.add('ra-mobile')" ), 'phone layout scope is set by an inline head script before first paint' );
+	$check( wp_script_is( 'adminlume-mobile-early', 'enqueued' ) && ! wp_scripts()->get_data( 'adminlume-mobile-early', 'group' ) && str_contains( implode( '', (array) wp_scripts()->get_data( 'adminlume-mobile-early', 'after' ) ), "classList.add('ra-mobile')" ) && str_contains( Assets::mobile_early_script(), "contains('ra-mobile-ready')||c.remove('ra-mobile')" ), 'phone layout scope is set by an inline head script before first paint' );
 	$mobile_js = dirname( __DIR__ ) . '/assets/js/mobile.js';
 	$check( substr( (string) md5_file( $mobile_js ), 0, 12 ) === \Adminlume\Assets::version( $mobile_js ) && wp_scripts()->registered['adminlume-mobile']->ver === \Adminlume\Assets::version( $mobile_js ), 'asset versions follow file contents, not timestamps' );
 	$check( '' !== \Adminlume\Assets::palette_strings()['cancel'], 'palette receives a visible Cancel label for touch screens' );
@@ -283,6 +291,11 @@ try {
 		)
 	);
 	$check( array( 'Dashboard', 'Home', 'Updates', 'Comments' ) === array_column( $menu_entries, 'label' ) && 'Dashboard' === $menu_entries[1]['parent'] && admin_url( 'update-core.php' ) === $menu_entries[2]['url'], 'menu snapshot keeps labels, parents and admin URLs without separators or counts' );
+	$customize = static fn( string $from ): string => \Adminlume\Chrome::submenu_url( esc_url( add_query_arg( array( 'autofocus' => array( 'control' => 'header_image' ) ), add_query_arg( 'return', rawurlencode( $from ), 'customize.php' ) ) ), 'themes.php' );
+	$check( $customize( '/wp-admin/' ) === $customize( '/wp-admin/edit.php?post_type=page' ) && admin_url( 'customize.php?autofocus[control]=header_image' ) === rawurldecode( $customize( '/wp-admin/' ) ), 'menu snapshot does not change with the current screen' );
+	add_menu_page( 'File slug', 'File slug', 'read', 'my-plugin/settings.php', '__return_null' );
+	$check( admin_url( 'admin.php?page=my-plugin/settings.php' ) === \Adminlume\Chrome::menu_url( 'my-plugin/settings.php' ), 'breadcrumb links to plugin pages registered with a file slug' );
+	remove_menu_page( 'my-plugin/settings.php' );
 	$check( admin_url( 'admin.php?page=wc-admin&path=/analytics' ) === \Adminlume\Chrome::submenu_url( 'wc-admin&path=/analytics', 'woocommerce' ), 'menu snapshot keeps plugin page query strings unencoded like core' );
 	$script_menu = \Adminlume\FrontendToolbar::menu_for_script(
 		array(
@@ -369,6 +382,19 @@ try {
 	$lost = $login->filter_url( site_url( 'wp-login.php?action=lostpassword&redirect_to=' . rawurlencode( admin_url() ) ) );
 	$check( str_starts_with( $lost, $new_login ) && 'lostpassword' === wp_parse_args( (string) wp_parse_url( $lost, PHP_URL_QUERY ) )['action'] && str_contains( $lost, rawurlencode( admin_url() ) ), 'login URLs keep their query arguments, still encoded' );
 	$check( str_starts_with( $login->filter_redirect( 'wp-login.php?checkemail=confirm' ), $new_login ), 'relative redirects to wp-login.php use the custom address' );
+	$postpass_url = site_url( 'wp-login.php?action=postpass', 'login_post' );
+	$check( $postpass_url === $login->filter_url( $postpass_url ), 'the form of a protected post does not reveal the custom address' );
+	$is_postpass = new ReflectionMethod( Login::class, 'is_postpass' );
+	$check( $is_postpass->invoke( null, array( 'action' => 'postpass' ), array( 'post_password' => 'x' ) ), 'a post password submission may reach wp-login.php' );
+	foreach ( array(
+		'without a password'       => array( array( 'action' => 'postpass' ), array() ),
+		'with a login body action' => array( array( 'action' => 'postpass' ), array( 'action' => 'login', 'post_password' => 'x' ) ),
+		'with an array action'     => array( array( 'action' => 'postpass' ), array( 'action' => array( 'x' ), 'post_password' => 'x' ) ),
+		'with a reset key'         => array( array( 'action' => 'postpass', 'key' => 'x' ), array( 'post_password' => 'x' ) ),
+		'with checkemail'          => array( array( 'action' => 'postpass', 'checkemail' => 'x' ), array( 'post_password' => 'x' ) ),
+	) as $case => $request ) {
+		$check( ! $is_postpass->invoke( null, ...$request ), "postpass $case cannot reach wp-login.php" );
+	}
 	$check( home_url( '/?next=wp-login.php' ) === $login->filter_redirect( home_url( '/?next=wp-login.php' ) ) && admin_url() === $login->filter_url( admin_url() ), 'other URLs are left unchanged' );
 	delete_option( Login::OPTION );
 	// MailPoet joins its allowlist into one '!'-delimited regex and dequeues admin assets that do not match.

@@ -125,7 +125,7 @@
     const row = (list, link, label, options = {}) => {
       if (!label) return null;
       const li = element('li');
-      const real = link.getAttribute('href') && link.getAttribute('href') !== '#';
+      const real = link.getAttribute('href') && !/^\s*(#|javascript:)/i.test(link.getAttribute('href'));
       const control = real
         ? element('a', { href: link.href, class: 'ra-front-sheet-link' })
         : element('button', { type: 'button', class: 'ra-front-sheet-link' });
@@ -366,7 +366,8 @@
     window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
     bar.addEventListener('focusin', () => { away = false; bar.classList.remove('ra-front-away'); });
 
-    document.documentElement.classList.add('ra-front-ready');
+    // An optimizer may run this script after the head script gave the native toolbar back.
+    document.documentElement.classList.add('ra-front', 'ra-front-ready');
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();

@@ -45,8 +45,30 @@ final class Settings {
 		if ( metadata_exists( 'user', $id, self::LEGACY_META_KEY ) ) {
 			return $this->sanitize( get_user_meta( $id, self::LEGACY_META_KEY, true ) );
 		}
-		// Accounts that never saved preferences get Adminlume on; saving the form records an explicit choice.
-		return $this->sanitize( array( 'enabled' => true ) );
+		// Accounts that never saved preferences follow the site default; saving the form records an explicit choice.
+		return $this->sanitize( array( 'enabled' => self::default_enabled( (array) wp_get_current_user()->roles ) ) );
+	}
+
+	/**
+	 * Roles for which an administrator turned the default off. Roles that are
+	 * not listed, including ones added later, start with Adminlume on.
+	 *
+	 * @return string[] Role slugs.
+	 */
+	public static function default_off_roles(): array {
+		$stored = get_option( Login::OPTION, array() );
+		$roles  = is_array( $stored ) && is_array( $stored['default_off_roles'] ?? null ) ? $stored['default_off_roles'] : array();
+		return array_values( array_filter( $roles, 'is_string' ) );
+	}
+
+	/**
+	 * Whether Adminlume starts on for an account with these roles.
+	 *
+	 * @param string[] $roles Role slugs of the account.
+	 * @return bool False only when every role is turned off.
+	 */
+	public static function default_enabled( array $roles ): bool {
+		return ! $roles || array() !== array_diff( $roles, self::default_off_roles() );
 	}
 
 	/**
@@ -129,7 +151,7 @@ final class Settings {
 		return current_user_can( 'manage_options' ) && ! is_network_admin();
 	}
 
-	/** Persist the site-wide login settings for administrators via POST. */
+	/** Persist the site-wide login and default settings for administrators via POST. */
 	public function save_site(): void {
 		if ( ! $this->manages_site() ) {
 			wp_die( esc_html__( 'Access denied.', 'adminlume' ), '', array( 'response' => 403 ) );
@@ -150,11 +172,16 @@ final class Settings {
 				exit;
 			}
 		}
+		$on    = isset( $_POST['site']['default_roles'] ) && is_array( $_POST['site']['default_roles'] ) ? array_map( 'sanitize_text_field', array_filter( wp_unslash( $_POST['site']['default_roles'] ), 'is_string' ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized here and only compared with registered roles.
+		$known = array_map( 'strval', array_keys( wp_roles()->get_names() ) );
+		// Roles of plugins that are inactive right now keep their stored choice.
+		$off = array_merge( array_diff( $known, $on ), array_diff( self::default_off_roles(), $known ) );
 		update_option(
 			Login::OPTION,
 			array(
-				'login_style' => ! empty( $_POST['site']['login_style'] ),
-				'login_slug'  => $slug,
+				'login_style'       => ! empty( $_POST['site']['login_style'] ),
+				'login_slug'        => $slug,
+				'default_off_roles' => array_values( $off ),
 			)
 		);
 		wp_safe_redirect( add_query_arg( 'site_saved', '1', $this->url() ) . '#adminlume-site' );
@@ -218,7 +245,7 @@ final class Settings {
 			<?php if ( $this->manages_site() ) : ?>
 				<?php $this->render_site(); ?>
 			<?php endif; ?>
-			<p><?php esc_html_e( 'On your site, only your admin toolbar is restyled; visitors see no changes. No remote fonts, tracking, or frameworks. The block editor and third-party plugins keep their own controls.', 'adminlume' ); ?></p>
+			<p><?php esc_html_e( 'On your site, only your own admin toolbar changes; visitors see the pages as before. The login screen design is a site setting. No remote fonts, tracking, or frameworks.', 'adminlume' ); ?></p>
 		</div>
 		<?php
 	}
@@ -256,6 +283,15 @@ final class Settings {
 			<input type="hidden" name="action" value="adminlume_save_site">
 			<?php wp_nonce_field( 'adminlume_save_site' ); ?>
 			<table class="form-table" role="presentation">
+				<tr><th scope="row"><?php esc_html_e( 'On by default for', 'adminlume' ); ?></th><td>
+					<fieldset aria-describedby="ra-default-roles-help">
+						<legend class="screen-reader-text"><?php esc_html_e( 'On by default for', 'adminlume' ); ?></legend>
+						<?php foreach ( wp_roles()->get_names() as $role => $name ) : ?>
+							<label><input type="checkbox" name="site[default_roles][]" value="<?php echo esc_attr( (string) $role ); ?>" <?php checked( self::default_enabled( array( (string) $role ) ) ); ?>> <?php echo esc_html( translate_user_role( $name ) ); ?></label><br>
+						<?php endforeach; ?>
+					</fieldset>
+					<p class="description" id="ra-default-roles-help"><?php esc_html_e( 'Applies to accounts that have not saved their preferences. Everyone can still turn Adminlume on or off for themselves.', 'adminlume' ); ?></p>
+				</td></tr>
 				<tr><th scope="row"><?php esc_html_e( 'Login screen', 'adminlume' ); ?></th><td>
 					<label><input type="checkbox" name="site[login_style]" value="1" <?php checked( $site['login_style'] ); ?>> <?php esc_html_e( 'Use the Adminlume design on the login screen', 'adminlume' ); ?></label>
 					<p class="description"><?php esc_html_e( 'Shows the site icon and name, with larger fields that fit phones. The site icon is set in Settings > General.', 'adminlume' ); ?></p>

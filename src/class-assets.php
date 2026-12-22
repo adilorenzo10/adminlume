@@ -250,12 +250,26 @@ final class Assets {
 
 	/**
 	 * Inline <head> script that marks phone-sized viewports so mobile.css applies
-	 * before first paint instead of after the footer scripts run.
+	 * before first paint instead of after the footer scripts run. If mobile.js has
+	 * not built the bar once the page is parsed (blocked, delayed or broken), the
+	 * native toolbar and notices come back.
 	 *
 	 * @return string JavaScript source.
 	 */
 	public static function mobile_early_script(): string {
-		return "window.matchMedia&&window.matchMedia('(max-width: 782px)').matches&&document.documentElement.classList.add('ra-mobile');";
+		return "window.matchMedia&&window.matchMedia('(max-width: 782px)').matches&&document.documentElement.classList.add('ra-mobile');" . self::fallback_script( 'ra-mobile', 'ra-mobile-ready' );
+	}
+
+	/**
+	 * Inline JavaScript that removes a layout class when the script that should
+	 * replace the native toolbar did not finish by the time the page is parsed.
+	 *
+	 * @param string $scope Class on the root element that hides the native toolbar.
+	 * @param string $ready Class the script adds when its own bar is in place.
+	 * @return string JavaScript source.
+	 */
+	public static function fallback_script( string $scope, string $ready ): string {
+		return "document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var c=document.documentElement.classList;c.contains('" . $ready . "')||c.remove('" . $scope . "');});});";
 	}
 
 	/**

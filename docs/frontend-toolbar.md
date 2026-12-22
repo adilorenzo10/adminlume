@@ -22,7 +22,7 @@ The dock uses the same command palette as the admin header (`assets/js/palette.j
 
 - **Create:** the native New menu.
 - **Site:** dock actions such as edit, customization, comments, and the site menu.
-- **Go to:** a snapshot of the admin menu WordPress built for the same user during their last admin visit. `Chrome::remember_menu()` stores only labels and admin URLs in a per-site, per-user transient (`adminlume_menu_{blog_id}_{user_id}`) that expires after a day and is deleted on logout. `FrontendToolbar::menu_for_script()` passes on only same-site admin URLs with plain-text labels. Until the user visits the admin once, this group is empty.
+- **Go to:** a snapshot of the admin menu WordPress built for the same user during their last admin visit. `Chrome::remember_menu()` stores only labels and admin URLs in a per-site, per-user transient (`adminlume_menu_{blog_id}_{user_id}`) that expires after a day and is deleted on logout. The Customize link is stored without its `return` argument, so the snapshot is rewritten only when the menu changes. `FrontendToolbar::menu_for_script()` passes on only same-site admin URLs with plain-text labels. Until the user visits the admin once, this group is empty.
 - **Notifications and tools:** links from other plugins' toolbar nodes.
 - **Account:** the account menu links.
 - **Search the site for "…":** always offered for a non-empty query; it opens the theme's standard `?s=` search results.

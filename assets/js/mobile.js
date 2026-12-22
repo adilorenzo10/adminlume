@@ -262,6 +262,19 @@
         if (current) control.setAttribute('aria-current', 'page');
         return control;
       };
+      // Links without a real address rely on their own click handlers, so the row clicks the original instead.
+      const scripted = link => /^\s*(#|javascript:)/i.test(link.getAttribute('href') || '');
+      const linkRow = (link, label, options = {}) => {
+        if (link.source && scripted(link.source)) {
+          const button = row('button', { class: 'ra-menu-link' }, label, options);
+          button.addEventListener('click', () => { menuApi.close(false); link.source.click(); });
+          return button;
+        }
+        const anchor = row('a', { href: link.href, class: 'ra-menu-link' }, label, options);
+        if (link.source?.target) anchor.target = link.source.target;
+        if (link.source?.rel) anchor.rel = link.source.rel;
+        return anchor;
+      };
       let sectionId = 0;
       // A row that expands a list of links in place (one level, like the native menu).
       const section = (target, label, links, { icon = null, count = '', open = false } = {}) => {
@@ -273,7 +286,7 @@
         sub.hidden = !open;
         for (const link of links) {
           const subItem = element('li');
-          subItem.append(row('a', { href: link.href, class: 'ra-menu-link' }, link.label, { count: link.count, current: link.current }));
+          subItem.append(linkRow(link, link.label, { count: link.count, current: link.current }));
           sub.append(subItem);
         }
         button.addEventListener('click', () => {
@@ -286,9 +299,9 @@
         if (open) li.classList.add('ra-menu-current');
         return li;
       };
-      const linkItem = (target, href, label, options = {}) => {
+      const linkItem = (target, link, label, options = {}) => {
         const li = element('li', { class: 'ra-menu-item' });
-        li.append(row('a', { href, class: 'ra-menu-link' }, label, options));
+        li.append(linkRow(link, label, options));
         target.append(li);
         return li;
       };
@@ -320,7 +333,7 @@
         if (subLinks.length) {
           section(nav, label, subLinks, { icon: iconFor(menuItem), count: countOf(name || anchor), open: current });
         } else {
-          linkItem(nav, anchor.href, label, { icon: iconFor(menuItem), count: countOf(name || anchor), current });
+          linkItem(nav, anchor, label, { icon: iconFor(menuItem), count: countOf(name || anchor), current });
         }
       }
 
@@ -333,7 +346,7 @@
       }
       if (siteLinks.length) {
         const siteList = group(strings.site);
-        for (const link of siteLinks) linkItem(siteList, link.href, link.label, { icon: element('span', { class: 'ra-menu-icon ra-menu-glyph ra-menu-glyph-site', 'aria-hidden': 'true' }) });
+        for (const link of siteLinks) linkItem(siteList, link, link.label, { icon: element('span', { class: 'ra-menu-icon ra-menu-glyph ra-menu-glyph-site', 'aria-hidden': 'true' }) });
       }
 
       // Toolbar nodes added by other plugins (hidden with the top bar on phones).
@@ -346,11 +359,13 @@
         if (!label) continue;
         const links = [...node.querySelectorAll('.ab-submenu a.ab-item')]
           .filter(link => link.getAttribute('href') && toolbarLabel(link))
-          .map(link => ({ href: link.href, label: toolbarLabel(link), count: '' }));
-        if (top.getAttribute('href') && !links.some(link => link.href === top.href)) links.unshift({ href: top.href, label, count: '' });
+          .map(link => ({ href: link.href, label: toolbarLabel(link), count: '', source: link }));
+        // A parent that only opens its submenu ("#") is not an action of its own.
+        const ownAction = top.getAttribute('href') && (scripted(top) ? !links.length || top.hasAttribute('onclick') : !links.some(link => link.href === top.href));
+        if (ownAction) links.unshift({ href: top.href, label, count: '', source: top });
         const icon = element('span', { class: 'ra-menu-icon ra-menu-glyph ra-menu-glyph-plugin', 'aria-hidden': 'true' });
         if (links.length > 1) section(pluginList, label, links, { icon });
-        else if (links.length) linkItem(pluginList, links[0].href, label, { icon });
+        else if (links.length) linkItem(pluginList, links[0], label, { icon });
       }
       if (pluginList && !pluginList.childElementCount) pluginList.parentElement.remove();
 
@@ -384,14 +399,14 @@
           }
           const label = labelOf(link);
           if (!label) continue;
-          const li = linkItem(accountList, link.href, label);
+          const li = linkItem(accountList, { href: link.href, source: link }, label);
           if (id === 'wp-admin-bar-logout') li.classList.add('ra-menu-logout');
         }
       }
 
       body.append(root);
       let opener = null;
-      const api = {
+      const menuApi = {
         root,
         open(button) {
           openSheet?.close(false);
@@ -412,11 +427,11 @@
           if (restore) opener?.focus();
         }
       };
-      close.addEventListener('click', () => api.close());
+      close.addEventListener('click', () => menuApi.close());
       panel.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
           event.preventDefault();
-          api.close();
+          menuApi.close();
         } else if (event.key === 'Tab') {
           const stops = [...panel.querySelectorAll('a[href], button:not([disabled])')].filter(node => node.offsetParent !== null);
           const first = stops[0];
@@ -430,7 +445,7 @@
           }
         }
       });
-      return api;
+      return menuApi;
     }
 
     /* Notices: fold page-level notices behind one button; success messages stay visible. */
@@ -743,6 +758,8 @@
     };
     phone.addEventListener('change', sync);
     sync();
+    // Tells the head script that the bar is in place, so the native toolbar may stay hidden.
+    root.classList.add('ra-mobile-ready');
     // Core's common.js relocates notices on jQuery ready; fold after it.
     if (window.jQuery) window.jQuery(() => setTimeout(foldNotices));
     else foldNotices();
