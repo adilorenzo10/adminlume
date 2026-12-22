@@ -10,7 +10,7 @@ No personal token is needed for GitHub Releases: the job uses GitHub's built-in 
 
 ## Prepare a release
 
-1. Complete local WordPress/browser checks and the directory review. Record versions and findings; release CI does not run a full WordPress database/browser environment.
+1. Complete local WordPress/browser checks and the directory review. Record versions and findings; the CI workflow runs the integration and login route tests on disposable WordPress sites for every push to `main`; wait for it to pass before tagging. Browser tests stay local.
 2. Before creating the tag, choose the next unused version and prepare its metadata and real changelog notes. For example, after 0.4.2:
 
    ```bash

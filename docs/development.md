@@ -19,7 +19,7 @@
 | `assets/js/topbar.js` | Desktop node regrouping (restored on mobile) and the admin palette index. |
 | `assets/js/mobile.js`, `assets/css/mobile.css` | Phone layout (≤782px, classic screens), scoped to `html.ra-mobile`, which an inline head script (`Assets::mobile_early_script()`) sets before first paint: floating bottom navigation bar, Create and Notifications sheets, a full-screen menu panel built from `#adminmenu` and the toolbar (which is hidden on phones), folded admin notices, sticky save bar, overflow fixes, list-row summaries (read-only copies of key columns), card lists on post-type screens (`body.edit-php` tables with `.posts` or `.pages`, except legacy WooCommerce orders: the title link covers the card, post states become pills, a ⋯ button opens the native row actions in a sheet, Filters reveals the filter controls core hides on phones, and Select turns on round checkboxes, Select all, and the floating bulk-action bar), pill status filters, an icon search field, a floating bulk-action form, and the Dashboard summary (`Assets::mobile_summary()`). Built from native controls and undone on wider viewports. |
 | `assets/css/login.css` | Login screen design on native `wp-login.php` markup, scoped to `body.adminlume-login`; full-width form at ≤480px. |
-| `assets/css/frontend-toolbar.css`, `assets/js/frontend-toolbar.js` | Public-site bottom bar and sheets, built from the native toolbar's links (the native toolbar stays hidden in the page); same look as the admin phone bar; no theme build dependency. |
+| `assets/css/frontend-toolbar.css`, `assets/js/frontend-toolbar.js` | Public-site bottom bar and sheets, built from the native toolbar's links (the native toolbar stays hidden in the page; an inline head script from `Assets::fallback_script()` shows it again if the bar was not built, here and in the phone layout); same look as the admin phone bar; no theme build dependency. |
 | Asset versions | `Assets::version()` derives each CSS/JS `ver` from the file's contents; release ZIPs use fixed timestamps, so `filemtime()` would repeat across releases and keep stale browser caches. |
 | `languages/` | Development-only gettext POT and Italian PO/MO catalogs, excluded from release ZIPs; WordPress.org distributes runtime language packs. |
 
@@ -64,6 +64,24 @@ Coverage includes opt-in defaults, sanitization, contrast selection, metadata is
 The main integration suite also verifies that no external update URI, updater class, or Adminlume hooks override WordPress's update/details/download APIs. It checks that GET cannot save settings and an invalid POST nonce cannot write preferences. The retired GitHub updater integration suite has been removed.
 
 For English/Italian runtime checks, run `tests/i18n-integration.php` through the same local WP-CLI setup. It requires the Italian core language pack and creates/deletes a temporary user. See [translations.md](translations.md) for catalog generation, locale behavior, and the standalone translation tests included in release CI.
+
+### Private login address over HTTP
+
+With a custom login address active on the local site, check that visitors cannot reach or discover the login screen through `wp-login.php`:
+
+```bash
+python3 tests/login_routes.py http://localhost:8080 my-login
+```
+
+The script sends requests as a visitor, including one login attempt with a user that does not exist. It refuses hosts other than localhost and changes no content.
+
+### Everything on a disposable site
+
+```bash
+bash tests/run-wordpress.sh wordpress:6.5-php8.1-apache
+```
+
+Creates a temporary WordPress and database in Docker, runs the integration and login route tests (with and without pretty permalinks), and removes both. Without an argument it uses the current WordPress on PHP 8.3; set `ADMINLUME_TEST_PORT` if port 8099 is taken. CI runs it on every push to `main` and every pull request, for the oldest supported and the current versions.
 
 ### Browser regression tests
 

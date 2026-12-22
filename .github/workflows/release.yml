@@ -48,10 +48,7 @@ jobs:
             php -l "$file"
           done < <(find src tests -name '*.php' -print0)
           php -l adminlume.php
-          node --check assets/js/sidebar.js
-          node --check assets/js/frontend-toolbar.js
-          node --check tests/topbar-browser.cjs
-          node --check tests/frontend-toolbar-browser.cjs
+          for file in assets/js/*.js tests/*.cjs; do node --check "$file"; done
 
       - name: Test packaging and translation catalogs
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
