@@ -82,7 +82,7 @@ No. It is only enabled for logged-in users who have Adminlume enabled and whose 
 
 = What happens when I deactivate or delete the plugin? =
 
-Deactivation restores the native appearance and wp-login.php, and retains personal preferences and site settings. The plugin currently has no uninstall cleanup routine, so deleting the plugin does not automatically remove its stored user metadata.
+Deactivation restores the native appearance and wp-login.php, and retains personal preferences and site settings. Deleting the plugin from the Plugins screen also deletes that data for every user.
 
 = Is every third-party plugin screen supported? =
 

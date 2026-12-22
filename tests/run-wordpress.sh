@@ -67,3 +67,15 @@ for structure in '/%postname%/' ''; do
   wp option update adminlume_site "{\"login_style\":true,\"login_slug\":\"$slug\"}" --format=json >/dev/null
   python3 "$root/tests/login_routes.py" "$url" "$slug"
 done
+
+# Deletion, on a single site and on a network. --skip-delete: the source checkout is mounted.
+uninstall="$plugin/tests/uninstall-integration.php"
+wp eval-file "$uninstall" seed
+wp plugin uninstall adminlume --deactivate --skip-delete >/dev/null
+wp eval-file "$uninstall" check
+
+wp core multisite-convert >/dev/null
+wp site create --slug=second --title=Second --email=tests@example.com >/dev/null
+wp eval-file "$uninstall" seed
+wp plugin uninstall adminlume --skip-delete >/dev/null
+wp eval-file "$uninstall" check

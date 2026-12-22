@@ -10,7 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_FILES = (
-    'adminlume.php', 'readme.txt', 'LICENSE', 'COPYRIGHT.md',
+    'adminlume.php', 'uninstall.php', 'readme.txt', 'LICENSE', 'COPYRIGHT.md',
     'TRADEMARKS.md',
 )
 DIRECTORIES = {

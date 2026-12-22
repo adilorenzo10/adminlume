@@ -37,7 +37,7 @@ Keep public-site assets isolated: do not enqueue the admin layout or sidebar scr
 - Browser local storage: front-end bar visibility state when storage is available; controls must still work if storage is blocked.
 - No custom update cache is read by the directory edition. An old `adminlume_release_manifest_v1` transient can expire naturally. No custom cron job is added.
 
-Internal `rounded-admin`, `ra-*`, and `nzm-*` identifiers and asset handles are compatibility details. Do not rename them as part of cosmetic or documentation work. Neither deactivation nor an uninstall routine currently deletes metadata; there is no uninstall cleanup implementation.
+Internal `rounded-admin`, `ra-*`, and `nzm-*` identifiers and asset handles are compatibility details. Do not rename them as part of cosmetic or documentation work. Deactivation keeps all data; `uninstall.php` deletes it when the plugin is deleted. Add any new option, metadata key, or transient there. Preferences under the legacy `rounded_admin_preferences` key are kept while a `rounded-admin` plugin folder exists.
 
 ## Local test environment
 
@@ -81,7 +81,7 @@ The script sends requests as a visitor, including one login attempt with a user 
 bash tests/run-wordpress.sh wordpress:6.5-php8.1-apache
 ```
 
-Creates a temporary WordPress and database in Docker, runs the integration and login route tests (with and without pretty permalinks), and removes both. Without an argument it uses the current WordPress on PHP 8.3; set `ADMINLUME_TEST_PORT` if port 8099 is taken. CI runs it on every push to `main` and every pull request, for the oldest supported and the current versions.
+Creates a temporary WordPress and database in Docker, runs the integration and login route tests (with and without pretty permalinks), checks that deleting the plugin removes its data on a single site and on a network, and removes both. Without an argument it uses the current WordPress on PHP 8.3; set `ADMINLUME_TEST_PORT` if port 8099 is taken. CI runs it on every push to `main` and every pull request, for the oldest supported and the current versions.
 
 ### Browser regression tests
 

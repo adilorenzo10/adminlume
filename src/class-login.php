@@ -151,8 +151,37 @@ final class Login {
 		add_filter( 'site_url', array( $this, 'filter_url' ), 10, 3 );
 		add_filter( 'network_site_url', array( $this, 'filter_url' ), 10, 3 );
 		add_filter( 'wp_redirect', array( $this, 'filter_redirect' ) );
+		// A page saved later with the same address would never open: WordPress gives it a numbered slug.
+		add_filter( 'wp_unique_post_slug_is_bad_hierarchical_slug', array( $this, 'reserve_page_slug' ), 10, 4 );
+		add_filter( 'wp_unique_post_slug_is_bad_flat_slug', array( $this, 'reserve_slug' ), 10, 2 );
+		add_filter( 'wp_unique_post_slug_is_bad_attachment_slug', array( $this, 'reserve_slug' ), 10, 2 );
 		// Core sends /login, /admin and /dashboard to the login screen, which would reveal the address.
 		add_action( 'init', array( $this, 'remove_admin_shortcuts' ) );
+	}
+
+	/**
+	 * Keep posts and attachments off the custom login address.
+	 *
+	 * @param mixed  $bad  Whether WordPress or another plugin already rejects the slug.
+	 * @param string $slug Slug about to be saved.
+	 * @return bool True to make WordPress add a number to the slug.
+	 */
+	public function reserve_slug( mixed $bad, string $slug ): bool {
+		return $bad || self::slug() === $slug;
+	}
+
+	/**
+	 * Keep top-level pages off the custom login address; child pages have a longer URL.
+	 *
+	 * @param mixed  $bad         Whether WordPress or another plugin already rejects the slug.
+	 * @param string $slug        Slug about to be saved.
+	 * @param string $post_type   Post type, unused.
+	 * @param int    $post_parent Parent post ID.
+	 * @return bool True to make WordPress add a number to the slug.
+	 */
+	public function reserve_page_slug( mixed $bad, string $slug, string $post_type = '', int $post_parent = 0 ): bool {
+		unset( $post_type );
+		return $bad || ( 0 === $post_parent && self::slug() === $slug );
 	}
 
 	/** Enqueue the login stylesheet and the site icon used as logo. */

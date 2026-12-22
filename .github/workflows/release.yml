@@ -48,6 +48,7 @@ jobs:
             php -l "$file"
           done < <(find src tests -name '*.php' -print0)
           php -l adminlume.php
+          php -l uninstall.php
           for file in assets/js/*.js tests/*.cjs; do node --check "$file"; done
 
       - name: Test packaging and translation catalogs

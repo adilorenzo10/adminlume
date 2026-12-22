@@ -376,6 +376,13 @@ try {
 	$check( array( 'login_style' => false, 'login_slug' => '' ) === Login::options(), 'stored settings are validated on read' );
 	update_option( Login::OPTION, array( 'login_style' => true, 'login_slug' => 'area-riservata' ) );
 	$check( 'area-riservata' === Login::slug(), 'a valid stored slug activates the custom login address' );
+	add_filter( 'wp_unique_post_slug_is_bad_hierarchical_slug', array( $login, 'reserve_page_slug' ), 10, 4 );
+	add_filter( 'wp_unique_post_slug_is_bad_flat_slug', array( $login, 'reserve_slug' ), 10, 2 );
+	$unique = static fn( string $slug, string $type, int $parent = 0 ): string => wp_unique_post_slug( $slug, 0, 'publish', $type, $parent );
+	$check( 'area-riservata-2' === $unique( 'area-riservata', 'page' ) && 'area-riservata-2' === $unique( 'area-riservata', 'post' ), 'new pages and posts cannot take the login address' );
+	$check( 'area-riservata' === $unique( 'area-riservata', 'page', 999999 ) && 'area-riservata-news' === $unique( 'area-riservata-news', 'page' ), 'child pages and similar slugs are not changed' );
+	remove_filter( 'wp_unique_post_slug_is_bad_hierarchical_slug', array( $login, 'reserve_page_slug' ), 10 );
+	remove_filter( 'wp_unique_post_slug_is_bad_flat_slug', array( $login, 'reserve_slug' ), 10 );
 	$new_login = Login::url( 'area-riservata' );
 	$check( str_starts_with( $new_login, home_url() ) && str_contains( $new_login, 'area-riservata' ), 'custom login URL lives under the home URL' );
 	$check( $new_login === $login->filter_url( site_url( 'wp-login.php' ) ), 'site_url() for wp-login.php points at the custom address' );

@@ -36,7 +36,7 @@ The interface uses English source strings and supports community translations th
 | Accent color | `#303030` | Controls the admin accent independently of the sidebar background. Black or white button text is selected using relative luminance. |
 | Panel corner radius | `16px` | Accepts `8px`, `12px`, or `16px`. |
 
-The front-end bar follows the personal sidebar color. Disabling the personal preference or deactivating the plugin restores the native interface. Deactivation retains user preferences for later reactivation. The plugin currently has no uninstall cleanup routine; do not assume deletion removes stored preferences.
+The front-end bar follows the personal sidebar color. Disabling the personal preference or deactivating the plugin restores the native interface. Deactivation retains user preferences for later reactivation. Deleting the plugin runs `uninstall.php`, which removes the preferences of every user, the site settings, and the saved menu copies (on every site of a network).
 
 ## Site settings
 
@@ -48,7 +48,7 @@ Administrators (`manage_options`) see a **Site settings** form under the persona
 | Login screen design | Enabled | Restyles the native `wp-login.php` markup with `assets/css/login.css`: site icon and name, a rounded card on desktop, a full-width form on phones, 48px fields and button, and 16px text so iOS does not zoom. |
 | Login address | Empty | A slug such as `my-login` serves the login screen at `/my-login/` (or `/?my-login` without pretty permalinks). Visitors who are not signed in get the theme's 404 page on `wp-login.php` and are sent to `/404/` from `wp-admin`; `admin-ajax.php`, `admin-post.php`, and the password form of protected posts (`wp-login.php?action=postpass`) keep working, and that form keeps its default URL so it does not reveal the address. `wp-signup.php` also returns 404. `site_url`, `network_site_url`, and `wp_redirect` are filtered, so email links and redirects use the new address. Core's `/login`, `/admin`, and `/dashboard` shortcuts are removed, and `is_login()` is true at the custom address. A public "Log in" link added by a theme or plugin still shows the address. |
 
-The slug must be 3 to 50 lowercase letters, numbers, or hyphens, cannot be a reserved WordPress name, and cannot match an existing public post or page. The custom address is not offered on multisite. Define `ADMINLUME_DISABLE_CUSTOM_LOGIN` as `true` in `wp-config.php` to turn it off without signing in.
+The slug must be 3 to 50 lowercase letters, numbers, or hyphens, cannot be a reserved WordPress name, and cannot match an existing public post or page. Posts and top-level pages saved later with the same slug get a numbered one. The custom address is not offered on multisite. Define `ADMINLUME_DISABLE_CUSTOM_LOGIN` as `true` in `wp-config.php` to turn it off without signing in.
 
 ## Plugin updates
 
